@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useLocale } from "@/components/LocaleProvider";
+import { isLocale } from "@/lib/i18n";
 
 const ICONS = {
   home: "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
@@ -15,15 +17,21 @@ const ICONS = {
 } as const;
 
 export const ADMIN_LINKS = [
-  ["/admin", "ภาพรวม", "home"],
-  ["/admin/payments", "ตรวจสลิป", "pay"],
-  ["/admin/revenue", "สรุปยอด", "chart"],
-  ["/admin/trials", "คลาสทดลอง", "trial"],
-  ["/admin/students", "ผู้เรียน", "users"],
-  ["/admin/staff", "ทีมงาน", "staff"],
-  ["/admin/classes", "คลาสเรียน", "cal"],
-  ["/admin/prices", "ราคา", "tag"],
+  ["/admin", "home"],
+  ["/admin/payments", "pay"],
+  ["/admin/revenue", "chart"],
+  ["/admin/trials", "trial"],
+  ["/admin/students", "users"],
+  ["/admin/staff", "staff"],
+  ["/admin/classes", "cal"],
+  ["/admin/prices", "tag"],
 ] as const;
+
+const T = {
+  th: { nav: "เมนูแอดมิน", links: ["ภาพรวม", "ตรวจสลิป", "สรุปยอด", "คลาสทดลอง", "ผู้เรียน", "ทีมงาน", "คลาสเรียน", "ราคา"] },
+  en: { nav: "Admin menu", links: ["Overview", "Slip review", "Revenue", "Trial classes", "Learners", "Staff", "Classes", "Prices"] },
+  zh: { nav: "管理菜单", links: ["概览", "审核凭证", "营收汇总", "体验课", "学员", "团队", "班级", "价格"] },
+};
 
 export function Icon({ name, className = "size-5" }: { name: keyof typeof ICONS; className?: string }) {
   return (
@@ -34,10 +42,13 @@ export function Icon({ name, className = "size-5" }: { name: keyof typeof ICONS;
 }
 
 export function AdminNav() {
-  const path = usePathname();
+  const t = T[useLocale()];
+  const raw = usePathname();
+  const [, first, ...rest] = raw.split("/");
+  const path = isLocale(first) ? `/${rest.join("/")}` : raw;
   return (
-    <nav aria-label="เมนูแอดมิน" className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
-      {ADMIN_LINKS.map(([href, label, icon]) => {
+    <nav aria-label={t.nav} className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
+      {ADMIN_LINKS.map(([href, icon], i) => {
         const on = href === "/admin" ? path === href : path.startsWith(href);
         return (
           <Link
@@ -47,7 +58,7 @@ export function AdminNav() {
             className={`flex min-h-11 shrink-0 items-center gap-3 rounded-[10px] px-3 font-medium whitespace-nowrap no-underline transition ${on ? "bg-brand text-brand-ink" : "text-soft hover:bg-brand-tint hover:text-ink"}`}
           >
             <Icon name={icon} />
-            {label}
+            {t.links[i]}
           </Link>
         );
       })}

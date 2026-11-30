@@ -2,18 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHead } from "@/components/ChildSwitcher";
 import { fmtBaht, fmtDate, fmtLongDate, fmtTime } from "@/lib/format";
+import { dict } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale";
 import { requireAdmin } from "@/lib/supabase/server";
 import { reviewPayment } from "../actions";
 
-export const metadata: Metadata = { title: "ตรวจสลิป" };
-
-const TABS = [
-  ["submitted", "รอตรวจ"],
-  ["pending", "ยังไม่ชำระ"],
-  ["approved", "อนุมัติแล้ว"],
-  ["rejected", "ไม่ผ่าน"],
-] as const;
-type Status = (typeof TABS)[number][0];
+const STATUSES = ["submitted", "pending", "approved", "rejected"] as const;
+type Status = (typeof STATUSES)[number];
 
 type Row = {
   id: string;
@@ -27,9 +22,51 @@ type Row = {
   parent: { full_name: string; phone: string | null } | null;
 };
 
-export default async function PaymentsPage({ searchParams }: PageProps<"/admin/payments">) {
+const T = dict({
+  th: {
+    title: "ตรวจสลิป",
+    sub: "อนุมัติแล้วการลงทะเบียนของเด็กจะเปลี่ยนเป็น “กำลังเรียน” ทันที",
+    tabs: ["รอตรวจ", "ยังไม่ชำระ", "อนุมัติแล้ว", "ไม่ผ่าน"],
+    tabLabel: "สถานะการชำระ",
+    empty: "ไม่มีรายการในสถานะนี้",
+    noPhone: "ไม่มีเบอร์โทร",
+    item: "รายการ", created: "สร้างเมื่อ", due: "ครบกำหนด", approvedAt: "อนุมัติเมื่อ",
+    slipOf: (n: string) => `สลิปของ ${n}`, parent: "ผู้ปกครอง", fullSize: "เปิดสลิปขนาดเต็ม", noSlip: "ไม่มีไฟล์สลิป",
+    approve: "อนุมัติ", reject: "ไม่ผ่าน ให้ส่งใหม่",
+  },
+  en: {
+    title: "Slip review",
+    sub: "Once approved, the learner's enrolment changes to “Studying” immediately",
+    tabs: ["To review", "Unpaid", "Approved", "Rejected"],
+    tabLabel: "Payment status",
+    empty: "Nothing in this status",
+    noPhone: "No phone number",
+    item: "Item", created: "Created", due: "Due", approvedAt: "Approved",
+    slipOf: (n: string) => `Slip from ${n}`, parent: "parent", fullSize: "Open full-size slip", noSlip: "No slip file",
+    approve: "Approve", reject: "Reject, ask to resend",
+  },
+  zh: {
+    title: "审核凭证",
+    sub: "审核通过后，学员的报名状态会立即变为“在读”",
+    tabs: ["待审核", "未付款", "已通过", "未通过"],
+    tabLabel: "付款状态",
+    empty: "此状态下没有记录",
+    noPhone: "无电话号码",
+    item: "项目", created: "创建时间", due: "截止日期", approvedAt: "审核时间",
+    slipOf: (n: string) => `${n} 的凭证`, parent: "家长", fullSize: "查看完整凭证", noSlip: "没有凭证文件",
+    approve: "通过", reject: "不通过，请重新提交",
+  },
+});
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: T[await getLocale()].title };
+}
+
+export default async function PaymentsPage({ searchParams }: PageProps<"/[lang]/admin/payments">) {
+  const l = await getLocale();
+  const t = T[l];
   const sp = await searchParams;
-  const status: Status = TABS.some(([k]) => k === sp.status) ? (sp.status as Status) : "submitted";
+  const status: Status = STATUSES.some((k) => k === sp.status) ? (sp.status as Status) : "submitted";
   const { supabase } = await requireAdmin();
 
   const { data } = await supabase
@@ -47,10 +84,10 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
 
   return (
     <>
-      <PageHead title="ตรวจสลิป" sub="อนุมัติแล้วการลงทะเบียนของเด็กจะเปลี่ยนเป็น “กำลังเรียน” ทันที" />
+      <PageHead title={t.title} sub={t.sub} />
 
-      <div role="tablist" aria-label="สถานะการชำระ" className="flex gap-2 overflow-x-auto">
-        {TABS.map(([k, label]) => (
+      <div role="tablist" aria-label={t.tabLabel} className="flex gap-2 overflow-x-auto">
+        {STATUSES.map((k, i) => (
           <Link
             key={k}
             href={`/admin/payments?status=${k}`}
@@ -58,12 +95,12 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
             aria-selected={k === status}
             className={`min-h-11 shrink-0 rounded-full border px-4 py-2.5 text-sm font-medium no-underline ${k === status ? "border-brand bg-brand text-brand-ink" : "border-line bg-surface text-soft hover:text-ink"}`}
           >
-            {label}
+            {t.tabs[i]}
           </Link>
         ))}
       </div>
 
-      {rows.length === 0 && <p className="panel hint">ไม่มีรายการในสถานะนี้</p>}
+      {rows.length === 0 && <p className="panel hint">{t.empty}</p>}
 
       <div className="grid gap-4 xl:grid-cols-2">
         {rows.map((p) => {
@@ -74,26 +111,26 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
                 <div className="min-w-0">
                   <b className="block font-display text-lg">{p.parent?.full_name ?? "–"}</b>
                   <span className="hint block">
-                    {p.parent?.phone ? <a href={`tel:${p.parent.phone}`} className="text-brand">{p.parent.phone}</a> : "ไม่มีเบอร์โทร"}
+                    {p.parent?.phone ? <a href={`tel:${p.parent.phone}`} className="text-brand">{p.parent.phone}</a> : t.noPhone}
                   </span>
                 </div>
                 <span className="font-display text-2xl font-bold tabular-nums">{fmtBaht(p.amount)} ฿</span>
               </div>
               <dl className="grid grid-cols-[110px_1fr] gap-x-3 gap-y-1 text-[15px]">
-                <dt className="text-soft">รายการ</dt>
+                <dt className="text-soft">{t.item}</dt>
                 <dd className="min-w-0">{p.description}</dd>
-                <dt className="text-soft">สร้างเมื่อ</dt>
-                <dd>{fmtDate(p.created_at)} {fmtTime(p.created_at)}</dd>
+                <dt className="text-soft">{t.created}</dt>
+                <dd>{fmtDate(p.created_at, l)} {fmtTime(p.created_at, l)}</dd>
                 {p.due_date && (
                   <>
-                    <dt className="text-soft">ครบกำหนด</dt>
-                    <dd>{fmtLongDate(p.due_date)}</dd>
+                    <dt className="text-soft">{t.due}</dt>
+                    <dd>{fmtLongDate(p.due_date, l)}</dd>
                   </>
                 )}
                 {p.paid_at && (
                   <>
-                    <dt className="text-soft">อนุมัติเมื่อ</dt>
-                    <dd>{fmtDate(p.paid_at)} {fmtTime(p.paid_at)}</dd>
+                    <dt className="text-soft">{t.approvedAt}</dt>
+                    <dd>{fmtDate(p.paid_at, l)} {fmtTime(p.paid_at, l)}</dd>
                   </>
                 )}
               </dl>
@@ -101,18 +138,18 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
               {url ? (
                 <a href={url} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-xl border border-line bg-mute">
                   {/* eslint-disable-next-line @next/next/no-img-element -- signed URL from private storage */}
-                  <img src={url} alt={`สลิปของ ${p.parent?.full_name ?? "ผู้ปกครอง"}`} className="max-h-[420px] w-full object-contain" />
-                  <span className="block border-t border-line px-3 py-2 text-center text-sm text-brand">เปิดสลิปขนาดเต็ม</span>
+                  <img src={url} alt={t.slipOf(p.parent?.full_name ?? t.parent)} className="max-h-[420px] w-full object-contain" />
+                  <span className="block border-t border-line px-3 py-2 text-center text-sm text-brand">{t.fullSize}</span>
                 </a>
               ) : (
-                p.status !== "pending" && <p className="hint">ไม่มีไฟล์สลิป</p>
+                p.status !== "pending" && <p className="hint">{t.noSlip}</p>
               )}
 
               {p.status === "submitted" && (
                 <form action={reviewPayment} className="flex flex-wrap gap-3">
                   <input type="hidden" name="payment_id" value={p.id} />
-                  <button name="decision" value="approve" className="btn-primary flex-1">อนุมัติ</button>
-                  <button name="decision" value="reject" className="btn-ghost flex-1 hover:border-coral hover:text-coral">ไม่ผ่าน ให้ส่งใหม่</button>
+                  <button name="decision" value="approve" className="btn-primary flex-1">{t.approve}</button>
+                  <button name="decision" value="reject" className="btn-ghost flex-1 hover:border-coral hover:text-coral">{t.reject}</button>
                 </form>
               )}
             </article>

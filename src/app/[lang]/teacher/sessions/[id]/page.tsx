@@ -1,11 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { YEARS } from "@/components/ChildSwitcher";
 import { AGE_GROUP_LABEL, ageOf, fmtDate, fmtTime, type AgeGroup } from "@/lib/format";
+import { dict } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale";
 import { requireTeacher } from "@/lib/supabase/server";
 import { Roster, type RosterRow } from "./Roster";
 
-export const metadata: Metadata = { title: "เช็กชื่อ" };
+const T = dict({
+  th: { title: "เช็กชื่อ", back: "← ตารางสอน", session: (n: number, topic: string) => `คาบ ${n} · ${topic}`, empty: "ยังไม่มีผู้เรียนลงทะเบียนในคลาสนี้" },
+  en: { title: "Roll call", back: "← Teaching schedule", session: (n: number, topic: string) => `Session ${n} · ${topic}`, empty: "No learners enrolled in this class yet" },
+  zh: { title: "点名", back: "← 授课表", session: (n: number, topic: string) => `第 ${n} 节 · ${topic}`, empty: "此班级还没有学员报名" },
+});
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: T[await getLocale()].title };
+}
 
 type Session = {
   id: string;
@@ -16,7 +27,9 @@ type Session = {
   class: { id: string; title: string; room: string | null; teacher_id: string | null } | null;
 };
 
-export default async function SessionPage({ params }: PageProps<"/teacher/sessions/[id]">) {
+export default async function SessionPage({ params }: PageProps<"/[lang]/teacher/sessions/[id]">) {
+  const l = await getLocale();
+  const t = T[l];
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { supabase, user } = await requireTeacher();
@@ -43,13 +56,13 @@ export default async function SessionPage({ params }: PageProps<"/teacher/sessio
   const leaveSet = new Set((leaves ?? []).map((l) => l.child_id as string));
   const rows: RosterRow[] = ((enr ?? []) as unknown as { child: { id: string; nickname: string; birth_year: number; age_group: AgeGroup } | null }[])
     .flatMap((e) => (e.child ? [e.child] : []))
-    .sort((a, b) => a.nickname.localeCompare(b.nickname, "th"))
+    .sort((a, b) => a.nickname.localeCompare(b.nickname, l))
     .map((c) => {
       const a = attBy.get(c.id);
       return {
         id: c.id,
         nickname: c.nickname,
-        group: `${ageOf(c.birth_year)} ปี · ${AGE_GROUP_LABEL[c.age_group]}`,
+        group: `${YEARS[l](ageOf(c.birth_year))} · ${AGE_GROUP_LABEL[l][c.age_group]}`,
         leave: leaveSet.has(c.id),
         present: a ? (a.present as boolean) : null,
         focus: a ? (a.focus_score as number | null) : null,
@@ -59,16 +72,16 @@ export default async function SessionPage({ params }: PageProps<"/teacher/sessio
 
   return (
     <>
-      <Link href="/teacher" className="text-sm text-brand">← ตารางสอน</Link>
+      <Link href="/teacher" className="text-sm text-brand">{t.back}</Link>
       <div>
-        <span className="text-sm font-medium text-orange">คาบ {session.session_no} · {session.topic}</span>
+        <span className="text-sm font-medium text-orange">{t.session(session.session_no, session.topic)}</span>
         <h1 className="text-[clamp(22px,3vw,28px)] font-semibold">{session.class.title}</h1>
         <p className="text-soft">
-          {fmtDate(session.starts_at)} {fmtTime(session.starts_at)}–{fmtTime(session.ends_at)}{session.class.room ? ` · ${session.class.room}` : ""}
+          {fmtDate(session.starts_at, l)} {fmtTime(session.starts_at, l)}–{fmtTime(session.ends_at, l)}{session.class.room ? ` · ${session.class.room}` : ""}
         </p>
       </div>
       {rows.length === 0 ? (
-        <p className="panel hint">ยังไม่มีผู้เรียนลงทะเบียนในคลาสนี้</p>
+        <p className="panel hint">{t.empty}</p>
       ) : (
         <Roster sessionId={session.id} rows={rows} />
       )}

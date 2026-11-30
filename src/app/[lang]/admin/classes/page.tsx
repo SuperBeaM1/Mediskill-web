@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHead } from "@/components/ChildSwitcher";
 import { AGE_GROUP_LABEL, fmtDate, fmtTime, nowMs, type AgeGroup } from "@/lib/format";
+import { dict } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale";
 import { requireAdmin } from "@/lib/supabase/server";
 import { assignTeacher } from "../actions";
-
-export const metadata: Metadata = { title: "คลาสเรียน" };
 
 type Cls = {
   id: string;
@@ -19,7 +19,46 @@ type Cls = {
   class_sessions: { session_no: number; topic: string; starts_at: string }[];
 };
 
+const T = dict({
+  th: {
+    title: "คลาสเรียน",
+    sub: (n: number) => `${n} คลาส · นับเฉพาะที่นั่งของคนที่ยังไม่ยกเลิก`,
+    create: "+ สร้างคลาส", none: "ยังไม่มีคลาส", seats: "ที่นั่ง", full: " เต็ม",
+    booked: (s: number, c: number) => `จองแล้ว ${s} จาก ${c} ที่นั่ง`,
+    paid: (a: number, p: number) => `ชำระแล้ว ${a} · รอชำระ ${p}`,
+    done: (d: number, n: number) => `เรียนไปแล้ว ${d}/${n} คาบ`,
+    next: "คาบถัดไป:", session: (n: number, topic: string) => `คาบ ${n} ${topic}`, noNext: "ไม่มีคาบที่จะถึง",
+    teacherOf: (c: string) => `ครูประจำคลาส ${c}`, noTeacher: "ยังไม่มีครู", teacher: (n: string) => `ครู${n}`, assign: "มอบหมาย",
+  },
+  en: {
+    title: "Classes",
+    sub: (n: number) => `${n} classes · seats count only non-cancelled enrolments`,
+    create: "+ Create class", none: "No classes yet", seats: "Seats", full: " full",
+    booked: (s: number, c: number) => `${s} of ${c} seats booked`,
+    paid: (a: number, p: number) => `${a} paid · ${p} unpaid`,
+    done: (d: number, n: number) => `${d}/${n} sessions done`,
+    next: "Next session:", session: (n: number, topic: string) => `Session ${n} ${topic}`, noNext: "No upcoming sessions",
+    teacherOf: (c: string) => `Teacher for ${c}`, noTeacher: "No teacher yet", teacher: (n: string) => n, assign: "Assign",
+  },
+  zh: {
+    title: "班级",
+    sub: (n: number) => `${n} 个班级 · 座位只计算未取消的报名`,
+    create: "+ 创建班级", none: "还没有班级", seats: "座位", full: " 已满",
+    booked: (s: number, c: number) => `已预订 ${s}/${c} 个座位`,
+    paid: (a: number, p: number) => `已付款 ${a} · 待付款 ${p}`,
+    done: (d: number, n: number) => `已上 ${d}/${n} 节`,
+    next: "下一节课：", session: (n: number, topic: string) => `第 ${n} 节 ${topic}`, noNext: "暂无即将开始的课",
+    teacherOf: (c: string) => `${c} 的班级老师`, noTeacher: "尚未指派老师", teacher: (n: string) => `${n} 老师`, assign: "指派",
+  },
+});
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: T[await getLocale()].title };
+}
+
 export default async function ClassesPage() {
+  const l = await getLocale();
+  const t = T[l];
   const { supabase } = await requireAdmin();
   const { data: teachers } = await supabase.from("profiles").select("id, full_name").in("role", ["teacher", "admin"]).order("full_name");
   const { data } = await supabase
@@ -31,10 +70,10 @@ export default async function ClassesPage() {
 
   return (
     <>
-      <PageHead title="คลาสเรียน" sub={`${classes.length} คลาส · นับเฉพาะที่นั่งของคนที่ยังไม่ยกเลิก`}>
-        <Link href="/admin/classes/new" className="btn-primary">+ สร้างคลาส</Link>
+      <PageHead title={t.title} sub={t.sub(classes.length)}>
+        <Link href="/admin/classes/new" className="btn-primary">{t.create}</Link>
       </PageHead>
-      {classes.length === 0 && <p className="panel hint">ยังไม่มีคลาส</p>}
+      {classes.length === 0 && <p className="panel hint">{t.none}</p>}
       <div className="grid gap-4 xl:grid-cols-3 md:grid-cols-2">
         {classes.map((c) => {
           const seats = c.enrollments.filter((e) => e.status !== "cancelled").length;
@@ -48,37 +87,37 @@ export default async function ClassesPage() {
               <div>
                 <span className="text-sm font-medium text-orange">{c.course?.name ?? "–"}</span>
                 <h2 className="text-lg font-semibold">{c.title}</h2>
-                <span className="hint">{AGE_GROUP_LABEL[c.age_group]}{c.room ? ` · ${c.room}` : ""}</span>
+                <span className="hint">{AGE_GROUP_LABEL[l][c.age_group]}{c.room ? ` · ${c.room}` : ""}</span>
               </div>
               <div>
                 <div className="flex items-baseline justify-between text-sm">
-                  <span>ที่นั่ง</span>
-                  <b className={`tabular-nums ${full ? "text-coral" : ""}`}>{seats}/{c.capacity}{full ? " เต็ม" : ""}</b>
+                  <span>{t.seats}</span>
+                  <b className={`tabular-nums ${full ? "text-coral" : ""}`}>{seats}/{c.capacity}{full ? t.full : ""}</b>
                 </div>
-                <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-mute" role="img" aria-label={`จองแล้ว ${seats} จาก ${c.capacity} ที่นั่ง`}>
+                <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-mute" role="img" aria-label={t.booked(seats, c.capacity)}>
                   <span className={`block h-full rounded-full ${full ? "bg-coral" : "bg-brand"}`} style={{ width: `${Math.min((seats / c.capacity) * 100, 100)}%` }} />
                 </div>
-                <span className="hint">ชำระแล้ว {active} · รอชำระ {seats - active}</span>
+                <span className="hint">{t.paid(active, seats - active)}</span>
               </div>
               <p className="border-t border-dashed border-line pt-3 text-[15px]">
-                <span className="text-soft">เรียนไปแล้ว {done}/{sessions.length || c.course?.sessions || 0} คาบ</span>
+                <span className="text-soft">{t.done(done, sessions.length || c.course?.sessions || 0)}</span>
                 <br />
                 {next ? (
-                  <>คาบถัดไป: <b className="font-medium">{fmtDate(next.starts_at)} {fmtTime(next.starts_at)}</b> · คาบ {next.session_no} {next.topic}</>
+                  <>{t.next} <b className="font-medium">{fmtDate(next.starts_at, l)} {fmtTime(next.starts_at, l)}</b> · {t.session(next.session_no, next.topic)}</>
                 ) : (
-                  "ไม่มีคาบที่จะถึง"
+                  t.noNext
                 )}
               </p>
               <form action={assignTeacher} className="flex gap-2 border-t border-dashed border-line pt-3">
                 <input type="hidden" name="class_id" value={c.id} />
-                <label htmlFor={`t-${c.id}`} className="sr-only">ครูประจำคลาส {c.title}</label>
+                <label htmlFor={`t-${c.id}`} className="sr-only">{t.teacherOf(c.title)}</label>
                 <select id={`t-${c.id}`} name="teacher_id" defaultValue={c.teacher_id ?? ""} className="input min-h-11 flex-1">
-                  <option value="">ยังไม่มีครู</option>
-                  {(teachers ?? []).map((t) => (
-                    <option key={t.id} value={t.id}>ครู{t.full_name}</option>
+                  <option value="">{t.noTeacher}</option>
+                  {(teachers ?? []).map((x) => (
+                    <option key={x.id} value={x.id}>{t.teacher(x.full_name)}</option>
                   ))}
                 </select>
-                <button className="btn-ghost min-h-11">มอบหมาย</button>
+                <button className="btn-ghost min-h-11">{t.assign}</button>
               </form>
             </article>
           );

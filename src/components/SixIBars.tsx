@@ -1,5 +1,10 @@
+import { getLocale } from "@/lib/locale";
+
+const LEGEND = { th: ["เดือนก่อน", "เดือนนี้"], en: ["Last month", "This month"], zh: ["上月", "本月"] };
+
 /** 6-I bars: previous month (grey) under current month (brand). rows = [label, prev, now] */
-export function SixIBars({ rows, label }: { rows: [string, number | null, number | null][]; label: string }) {
+export async function SixIBars({ rows, label }: { rows: [string, number | null, number | null][]; label: string }) {
+  const [prevLabel, nowLabel] = LEGEND[await getLocale()];
   return (
     <div className="grid gap-3" role="img" aria-label={label}>
       {rows.map(([k, prev, now]) => {
@@ -18,8 +23,8 @@ export function SixIBars({ rows, label }: { rows: [string, number | null, number
         );
       })}
       <div className="mt-1 flex gap-4 text-[13px] text-soft">
-        <span><i className="mr-1.5 inline-block size-3 rounded bg-line align-[-1px]" />เดือนก่อน</span>
-        <span><i className="mr-1.5 inline-block size-3 rounded bg-brand align-[-1px]" />เดือนนี้</span>
+        <span><i className="mr-1.5 inline-block size-3 rounded bg-line align-[-1px]" />{prevLabel}</span>
+        <span><i className="mr-1.5 inline-block size-3 rounded bg-brand align-[-1px]" />{nowLabel}</span>
       </div>
     </div>
   );

@@ -2,14 +2,48 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChildSwitcher, PageHead } from "@/components/ChildSwitcher";
 import { getFamily } from "@/lib/data";
-import { nowMs } from "@/lib/format";
+import { DOW, nowMs } from "@/lib/format";
+import { dict } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale";
 import { BADGES, dayStats, lastDays, missionsFor, streakOf } from "@/lib/missions";
 import { requireUser } from "@/lib/supabase/server";
 import { toggleMission } from "../actions";
 
-export const metadata: Metadata = { title: "ภารกิจประจำวัน" };
-
-const DOW = ["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"];
+const T = dict({
+  th: {
+    title: "ภารกิจประจำวัน",
+    noKids: "ยังไม่มีผู้เรียนในบัญชีนี้ เพิ่มได้ที่หน้าภาพรวม",
+    of: (n: string) => `ภารกิจของ${n}`,
+    sub: (s: number) => `ทำครบ 3 ภารกิจวันนี้ ได้ ${s} ดาว`,
+    streak: "วันต่อเนื่อง", today: "ดาววันนี้", total: "ดาวสะสม",
+    todayTitle: "ภารกิจวันนี้",
+    undo: "ยกเลิก (ยังไม่ได้ทำ)", done: "ทำแล้ว", completed: "สำเร็จแล้ว", breath: "ไปฝึกหายใจ", play: "ไปเล่นเกม",
+    bonus: "ครบ 3 ภารกิจแล้ว รับโบนัส +2 ดาว เก่งมาก!",
+    week: "7 วันล่าสุด", badges: "เหรียญรางวัล", got: "ได้แล้ว", notYet: "ยังไม่ได้",
+  },
+  en: {
+    title: "Daily missions",
+    noKids: "No learners on this account yet. Add one on the Overview page",
+    of: (n: string) => `${n}'s missions`,
+    sub: (s: number) => `Finish all 3 missions today to earn ${s} stars`,
+    streak: "Day streak", today: "Stars today", total: "Total stars",
+    todayTitle: "Today's missions",
+    undo: "Undo (not done yet)", done: "Done", completed: "Completed", breath: "Go breathe", play: "Go play",
+    bonus: "All 3 missions done: +2 bonus stars. Great job!",
+    week: "Last 7 days", badges: "Badges", got: "Earned", notYet: "Not yet earned",
+  },
+  zh: {
+    title: "每日任务",
+    noKids: "此账户还没有学员，可在概览页添加",
+    of: (n: string) => `${n} 的任务`,
+    sub: (s: number) => `今天完成全部 3 个任务可获得 ${s} 颗星`,
+    streak: "连续天数", today: "今日星星", total: "累计星星",
+    todayTitle: "今日任务",
+    undo: "取消（还没做）", done: "已完成", completed: "已完成", breath: "去练呼吸", play: "去玩游戏",
+    bonus: "3 个任务全部完成，奖励 +2 颗星，太棒了！",
+    week: "最近 7 天", badges: "奖章", got: "已获得", notYet: "未获得",
+  },
+});
 
 function Star({ on, className = "size-5" }: { on: boolean; className?: string }) {
   return (
@@ -34,11 +68,17 @@ function Flame({ className = "size-8" }: { className?: string }) {
   );
 }
 
-export default async function MissionsPage({ searchParams }: PageProps<"/app/missions">) {
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: T[await getLocale()].title };
+}
+
+export default async function MissionsPage({ searchParams }: PageProps<"/[lang]/app/missions">) {
+  const l = await getLocale();
+  const t = T[l];
   const sp = await searchParams;
   const { supabase } = await requireUser();
   const { kids, current } = await getFamily(supabase, typeof sp.child === "string" ? sp.child : undefined);
-  if (!current) return <PageHead title="ภารกิจประจำวัน" sub="ยังไม่มีผู้เรียนในบัญชีนี้ เพิ่มได้ที่หน้าภาพรวม" />;
+  if (!current) return <PageHead title={t.title} sub={t.noKids} />;
 
   const days = lastDays(nowMs(), 365);
   const from = `${days[0]}T00:00:00+07:00`;
@@ -50,7 +90,7 @@ export default async function MissionsPage({ searchParams }: PageProps<"/app/mis
   const stats = dayStats(days, rounds, (c ?? []) as { day: string; code: string }[], current.age_group);
 
   const today = stats[stats.length - 1];
-  const missions = missionsFor(today.day, current.age_group);
+  const missions = missionsFor(today.day, current.age_group, l);
   const streak = streakOf(stats);
   const totalStars = stats.reduce((a, d) => a + d.stars, 0);
   const week = stats.slice(-7);
@@ -58,7 +98,7 @@ export default async function MissionsPage({ searchParams }: PageProps<"/app/mis
 
   return (
     <>
-      <PageHead title={`ภารกิจของ${current.nickname}`} sub={`ทำครบ 3 ภารกิจวันนี้ ได้ ${3 + 2} ดาว`}>
+      <PageHead title={t.of(current.nickname)} sub={t.sub(3 + 2)}>
         <ChildSwitcher kids={kids} current={current} base="/app/missions" />
       </PageHead>
 
@@ -66,22 +106,22 @@ export default async function MissionsPage({ searchParams }: PageProps<"/app/mis
         <div className="grid justify-items-center gap-1 rounded-2xl border border-line bg-surface p-4 text-center">
           <Flame />
           <b className="font-display text-[clamp(26px,4vw,36px)] leading-none font-bold tabular-nums">{streak}</b>
-          <span className="hint">วันต่อเนื่อง</span>
+          <span className="hint">{t.streak}</span>
         </div>
         <div className="grid justify-items-center gap-1 rounded-2xl border border-line bg-surface p-4 text-center">
           <Star on className="size-8" />
           <b className="font-display text-[clamp(26px,4vw,36px)] leading-none font-bold tabular-nums">{today.stars}</b>
-          <span className="hint">ดาววันนี้</span>
+          <span className="hint">{t.today}</span>
         </div>
         <div className="grid justify-items-center gap-1 rounded-2xl border border-line bg-surface p-4 text-center">
           <Star on className="size-8" />
           <b className="font-display text-[clamp(26px,4vw,36px)] leading-none font-bold tabular-nums">{totalStars}</b>
-          <span className="hint">ดาวสะสม</span>
+          <span className="hint">{t.total}</span>
         </div>
       </div>
 
       <section className="grid gap-3" aria-labelledby="h-today">
-        <h2 id="h-today" className="text-xl font-semibold">ภารกิจวันนี้ <span className="text-base font-normal text-soft">({today.done.length}/3)</span></h2>
+        <h2 id="h-today" className="text-xl font-semibold">{t.todayTitle} <span className="text-base font-normal text-soft">({today.done.length}/3)</span></h2>
         <ol className="grid gap-3 md:grid-cols-3">
           {missions.map((m, i) => {
             const done = today.done.includes(m.code);
@@ -103,12 +143,12 @@ export default async function MissionsPage({ searchParams }: PageProps<"/app/mis
                       <input type="hidden" name="child_id" value={current.id} />
                       <input type="hidden" name="code" value={m.code} />
                       <input type="hidden" name="done" value={done ? "1" : "0"} />
-                      <button className={`${done ? "btn-ghost" : "btn-primary"} w-full`}>{done ? "ยกเลิก (ยังไม่ได้ทำ)" : "ทำแล้ว"}</button>
+                      <button className={`${done ? "btn-ghost" : "btn-primary"} w-full`}>{done ? t.undo : t.done}</button>
                     </form>
                   ) : done ? (
-                    <p className="font-medium text-brand">สำเร็จแล้ว</p>
+                    <p className="font-medium text-brand">{t.completed}</p>
                   ) : (
-                    <Link href={`/app/games${q}`} className="btn-primary w-full">{m.kind === "breath" ? "ไปฝึกหายใจ" : "ไปเล่นเกม"}</Link>
+                    <Link href={`/app/games${q}`} className="btn-primary w-full">{m.kind === "breath" ? t.breath : t.play}</Link>
                   )}
                 </div>
               </li>
@@ -116,17 +156,17 @@ export default async function MissionsPage({ searchParams }: PageProps<"/app/mis
           })}
         </ol>
         {today.done.length === 3 && (
-          <p role="status" className="rounded-xl bg-sun-tint px-4 py-3 text-center font-display text-lg font-semibold text-sun">ครบ 3 ภารกิจแล้ว รับโบนัส +2 ดาว เก่งมาก!</p>
+          <p role="status" className="rounded-xl bg-sun-tint px-4 py-3 text-center font-display text-lg font-semibold text-sun">{t.bonus}</p>
         )}
       </section>
 
       <div className="grid gap-5 lg:grid-cols-2">
         <section className="panel" aria-labelledby="h-week">
-          <h2 id="h-week" className="text-lg font-semibold">7 วันล่าสุด</h2>
+          <h2 id="h-week" className="text-lg font-semibold">{t.week}</h2>
           <ol className="grid grid-cols-7 gap-1.5 text-center">
             {week.map((d) => (
               <li key={d.day} className={`grid justify-items-center gap-1 rounded-[10px] py-2.5 ${d.done.length ? "bg-brand-tint" : "bg-mute"}`}>
-                <span className="text-xs text-soft">{DOW[new Date(`${d.day}T00:00:00Z`).getUTCDay()]}</span>
+                <span className="text-xs text-soft">{DOW[l][new Date(`${d.day}T00:00:00Z`).getUTCDay()]}</span>
                 <Star on={d.stars > 0} />
                 <b className="text-sm tabular-nums">{d.stars}</b>
               </li>
@@ -135,7 +175,7 @@ export default async function MissionsPage({ searchParams }: PageProps<"/app/mis
         </section>
 
         <section className="panel" aria-labelledby="h-badge">
-          <h2 id="h-badge" className="text-lg font-semibold">เหรียญรางวัล</h2>
+          <h2 id="h-badge" className="text-lg font-semibold">{t.badges}</h2>
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-3">
             {BADGES.map(([id, label, test]) => {
               const got = test(streak, totalStars);
@@ -144,8 +184,8 @@ export default async function MissionsPage({ searchParams }: PageProps<"/app/mis
                   <span className={`grid size-12 place-items-center rounded-full ${got ? "bg-[radial-gradient(circle,#FFE9D2_0%,#FDA85A_55%,#F27A12_100%)]" : "border-2 border-dashed border-line"}`}>
                     <Star on={got} className="size-6" />
                   </span>
-                  <span className="text-xs font-medium">{label}</span>
-                  <span className="sr-only">{got ? "ได้แล้ว" : "ยังไม่ได้"}</span>
+                  <span className="text-xs font-medium">{label[l]}</span>
+                  <span className="sr-only">{got ? t.got : t.notYet}</span>
                 </li>
               );
             })}

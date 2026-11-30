@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale } from "@/lib/locale";
 
 /** Orange sphere from the MeditSkill logo. */
 export function Sphere({ className = "size-8", id = "sphere" }: { className?: string; id?: string }) {
@@ -16,9 +17,11 @@ export function Sphere({ className = "size-8", id = "sphere" }: { className?: st
   );
 }
 
-export function Logo({ href = "/" }: { href?: string }) {
+const HOME = { th: "MeditSkill หน้าแรก", en: "MeditSkill home", zh: "MeditSkill 首页" };
+
+export async function Logo({ href = "/" }: { href?: string }) {
   return (
-    <Link href={href} aria-label="MeditSkill หน้าแรก" className="flex items-center gap-2.5 no-underline">
+    <Link href={href} aria-label={HOME[await getLocale()]} className="flex items-center gap-2.5 no-underline">
       <Sphere className="size-9" id="logo-sphere" />
       <span className="font-display text-[22px] font-semibold leading-none tracking-tight">
         <span className="text-brand">Medit</span>

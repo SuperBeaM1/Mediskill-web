@@ -3,10 +3,10 @@ import { ChildSwitcher, PageHead } from "@/components/ChildSwitcher";
 import { GameHub } from "@/components/games/GameHub";
 import { getFamily } from "@/lib/data";
 import { bkkParts, fmtDate, fmtTime } from "@/lib/format";
+import { dict } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale";
 import { requireUser } from "@/lib/supabase/server";
 import { saveGameSession } from "./actions";
-
-export const metadata: Metadata = { title: "เกมฝึกสมาธิ" };
 
 type Row = {
   id: string;
@@ -19,11 +19,50 @@ type Row = {
   game: { name: string } | null;
 };
 
-export default async function AppGamesPage({ searchParams }: PageProps<"/app/games">) {
+const T = dict({
+  th: {
+    title: "เกมฝึกสมาธิ",
+    noKids: "ยังไม่มีผู้เรียนในบัญชีนี้ เพิ่มได้ที่หน้าภาพรวม",
+    sub: (n: string, used: number, left: number, max: number) => `${n} เล่นวันนี้ไปแล้ว ${used} นาที เหลือ ${left} จาก ${max} นาที`,
+    locked: (max: number) => `ครบเวลาเล่นของวันนี้แล้ว (${max} นาที) พรุ่งนี้มาเล่นต่อนะ`,
+    history: "ประวัติ 10 รอบล่าสุด",
+    empty: "ยังไม่มีคะแนน เล่นจบ 1 รอบแล้วคะแนนจะขึ้นที่นี่",
+    cols: ["เมื่อ", "เกม", "คะแนน", "แม่นยำ", "ความไว", "เวลา"],
+    min: (n: number) => `${n} นาที`,
+  },
+  en: {
+    title: "Focus games",
+    noKids: "No learners on this account yet. Add one on the Overview page",
+    sub: (n: string, used: number, left: number, max: number) => `${n} has played ${used} min today; ${left} of ${max} min left`,
+    locked: (max: number) => `Today's play time is used up (${max} min). Come back tomorrow!`,
+    history: "Last 10 rounds",
+    empty: "No scores yet. Finish a round and it will show up here",
+    cols: ["When", "Game", "Score", "Accuracy", "Speed", "Time"],
+    min: (n: number) => `${n} min`,
+  },
+  zh: {
+    title: "专注力游戏",
+    noKids: "此账户还没有学员，可在概览页添加",
+    sub: (n: string, used: number, left: number, max: number) => `${n} 今天已玩 ${used} 分钟，${max} 分钟中还剩 ${left} 分钟`,
+    locked: (max: number) => `今天的游戏时间（${max} 分钟）已用完，明天再来吧`,
+    history: "最近 10 轮记录",
+    empty: "暂无分数，玩完 1 轮后分数会显示在这里",
+    cols: ["时间", "游戏", "分数", "准确率", "反应速度", "时长"],
+    min: (n: number) => `${n} 分钟`,
+  },
+});
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: T[await getLocale()].title };
+}
+
+export default async function AppGamesPage({ searchParams }: PageProps<"/[lang]/app/games">) {
+  const l = await getLocale();
+  const t = T[l];
   const sp = await searchParams;
   const { supabase } = await requireUser();
   const { kids, current } = await getFamily(supabase, typeof sp.child === "string" ? sp.child : undefined);
-  if (!current) return <PageHead title="เกมฝึกสมาธิ" sub="ยังไม่มีผู้เรียนในบัญชีนี้ เพิ่มได้ที่หน้าภาพรวม" />;
+  if (!current) return <PageHead title={t.title} sub={t.noKids} />;
 
   const dayStart = `${bkkParts(new Date()).key}T00:00:00+07:00`;
   const [{ data: today }, { data: recent }] = await Promise.all([
@@ -46,38 +85,35 @@ export default async function AppGamesPage({ searchParams }: PageProps<"/app/gam
 
   return (
     <>
-      <PageHead title="เกมฝึกสมาธิ" sub={`${current.nickname} เล่นวันนี้ไปแล้ว ${usedMin} นาที เหลือ ${left} จาก ${current.daily_limit_min} นาที`}>
+      <PageHead title={t.title} sub={t.sub(current.nickname, usedMin, left, current.daily_limit_min)}>
         <ChildSwitcher kids={kids} current={current} base="/app/games" />
       </PageHead>
 
-      <GameHub onSave={save} locked={left === 0 ? `ครบเวลาเล่นของวันนี้แล้ว (${current.daily_limit_min} นาที) พรุ่งนี้มาเล่นต่อนะ` : null} />
+      <GameHub onSave={save} locked={left === 0 ? t.locked(current.daily_limit_min) : null} />
 
       <section className="panel mt-6">
-        <h2 className="text-xl font-semibold">ประวัติ 10 รอบล่าสุด</h2>
+        <h2 className="text-xl font-semibold">{t.history}</h2>
         {rows.length === 0 ? (
-          <p className="hint">ยังไม่มีคะแนน เล่นจบ 1 รอบแล้วคะแนนจะขึ้นที่นี่</p>
+          <p className="hint">{t.empty}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[520px] text-left text-[15px] tabular-nums">
               <thead className="border-b border-line text-sm text-soft">
                 <tr>
-                  <th className="py-2 pr-4 font-medium">เมื่อ</th>
-                  <th className="py-2 pr-4 font-medium">เกม</th>
-                  <th className="py-2 pr-4 font-medium">คะแนน</th>
-                  <th className="py-2 pr-4 font-medium">แม่นยำ</th>
-                  <th className="py-2 pr-4 font-medium">ความไว</th>
-                  <th className="py-2 font-medium">เวลา</th>
+                  {t.cols.map((c, i) => (
+                    <th key={c} className={`py-2 font-medium ${i < t.cols.length - 1 ? "pr-4" : ""}`}>{c}</th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id} className="border-b border-line last:border-0">
-                    <td className="py-2 pr-4 text-soft">{fmtDate(r.created_at)} {fmtTime(r.created_at)}</td>
+                    <td className="py-2 pr-4 text-soft">{fmtDate(r.created_at, l)} {fmtTime(r.created_at, l)}</td>
                     <td className="py-2 pr-4">{r.game?.name ?? "–"}</td>
                     <td className="py-2 pr-4 font-semibold">{r.score}</td>
                     <td className="py-2 pr-4">{r.accuracy != null ? `${Number(r.accuracy)}%` : "–"}</td>
                     <td className="py-2 pr-4">{r.reaction_ms != null ? `${r.reaction_ms} ms` : "–"}</td>
-                    <td className="py-2">{Math.ceil(r.duration_s / 60)} นาที</td>
+                    <td className="py-2">{t.min(Math.ceil(r.duration_s / 60))}</td>
                   </tr>
                 ))}
               </tbody>

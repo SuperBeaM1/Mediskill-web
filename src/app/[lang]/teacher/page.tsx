@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { PageHead } from "@/components/ChildSwitcher";
 import { AGE_GROUP_LABEL, bkkParts, fmtDate, fmtTime, nowMs, type AgeGroup } from "@/lib/format";
+import { dict, type Locale } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale";
 import { requireTeacher } from "@/lib/supabase/server";
 
 type Cls = {
@@ -13,7 +15,46 @@ type Cls = {
   class_sessions: { id: string; session_no: number; topic: string; starts_at: string; ends_at: string }[];
 };
 
+const T = dict({
+  th: {
+    hello: (n: string) => `สวัสดี ครู${n}`,
+    classes: (n: number) => `ดูแล ${n} คลาส`,
+    noClasses: "ยังไม่มีคลาสที่ได้รับมอบหมาย แอดมินเป็นคนมอบคลาสให้ครู",
+    today: "วันนี้", noToday: "วันนี้ไม่มีคาบสอน",
+    week: "7 วันข้างหน้า", noWeek: "ไม่มีคาบสอนในสัปดาห์นี้",
+    mine: "คลาสของฉัน",
+    stats: (s: number, d: number, n: number) => `ผู้เรียน ${s} คน · สอนไปแล้ว ${d}/${n} คาบ`,
+    session: (n: number, topic: string) => `คาบ ${n} · ${topic}`,
+    rollCall: "เช็กชื่อ",
+  },
+  en: {
+    hello: (n: string) => `Hello, ${n}`,
+    classes: (n: number) => `Teaching ${n} classes`,
+    noClasses: "No classes assigned yet. An admin assigns classes to teachers",
+    today: "Today", noToday: "No sessions today",
+    week: "Next 7 days", noWeek: "No sessions this week",
+    mine: "My classes",
+    stats: (s: number, d: number, n: number) => `${s} learners · ${d}/${n} sessions taught`,
+    session: (n: number, topic: string) => `Session ${n} · ${topic}`,
+    rollCall: "Roll call",
+  },
+  zh: {
+    hello: (n: string) => `${n} 老师，您好`,
+    classes: (n: number) => `负责 ${n} 个班级`,
+    noClasses: "尚未分配班级，班级由管理员分配给老师",
+    today: "今天", noToday: "今天没有课",
+    week: "未来 7 天", noWeek: "本周没有课",
+    mine: "我的班级",
+    stats: (s: number, d: number, n: number) => `学员 ${s} 人 · 已上 ${d}/${n} 节`,
+    session: (n: number, topic: string) => `第 ${n} 节 · ${topic}`,
+    rollCall: "点名",
+  },
+});
+type Text = (typeof T)["th"];
+
 export default async function TeacherHome() {
+  const l = await getLocale();
+  const t = T[l];
   const { supabase, user, name } = await requireTeacher();
   const { data } = await supabase
     .from("classes")
@@ -34,21 +75,21 @@ export default async function TeacherHome() {
 
   return (
     <>
-      <PageHead title={`สวัสดี ครู${name.split(" ")[0]}`} sub={classes.length ? `ดูแล ${classes.length} คลาส` : "ยังไม่มีคลาสที่ได้รับมอบหมาย แอดมินเป็นคนมอบคลาสให้ครู"} />
+      <PageHead title={t.hello(name.split(" ")[0])} sub={classes.length ? t.classes(classes.length) : t.noClasses} />
 
       <section className="panel" aria-labelledby="h-today">
-        <h2 id="h-today" className="text-lg font-semibold">วันนี้</h2>
-        {today.length === 0 ? <p className="hint">วันนี้ไม่มีคาบสอน</p> : <SessionList items={today} />}
+        <h2 id="h-today" className="text-lg font-semibold">{t.today}</h2>
+        {today.length === 0 ? <p className="hint">{t.noToday}</p> : <SessionList items={today} t={t} l={l} />}
       </section>
 
       <section className="panel" aria-labelledby="h-week">
-        <h2 id="h-week" className="text-lg font-semibold">7 วันข้างหน้า</h2>
-        {later.length === 0 ? <p className="hint">ไม่มีคาบสอนในสัปดาห์นี้</p> : <SessionList items={later} />}
+        <h2 id="h-week" className="text-lg font-semibold">{t.week}</h2>
+        {later.length === 0 ? <p className="hint">{t.noWeek}</p> : <SessionList items={later} t={t} l={l} />}
       </section>
 
       {classes.length > 0 && (
         <section aria-labelledby="h-classes" className="grid gap-3">
-          <h2 id="h-classes" className="text-lg font-semibold">คลาสของฉัน</h2>
+          <h2 id="h-classes" className="text-lg font-semibold">{t.mine}</h2>
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {classes.map((c) => {
               const seats = c.enrollments.filter((e) => e.status !== "cancelled").length;
@@ -57,8 +98,8 @@ export default async function TeacherHome() {
                 <article key={c.id} className="rounded-xl border border-line bg-surface p-5">
                   <span className="text-sm font-medium text-orange">{c.course?.name}</span>
                   <h3 className="text-lg font-semibold">{c.title}</h3>
-                  <p className="hint">{AGE_GROUP_LABEL[c.age_group]}{c.room ? ` · ${c.room}` : ""}</p>
-                  <p className="mt-2 text-[15px]">ผู้เรียน {seats} คน · สอนไปแล้ว {done}/{c.class_sessions.length} คาบ</p>
+                  <p className="hint">{AGE_GROUP_LABEL[l][c.age_group]}{c.room ? ` · ${c.room}` : ""}</p>
+                  <p className="mt-2 text-[15px]">{t.stats(seats, done, c.class_sessions.length)}</p>
                 </article>
               );
             })}
@@ -69,7 +110,7 @@ export default async function TeacherHome() {
   );
 }
 
-function SessionList({ items }: { items: (Cls["class_sessions"][number] & { cls: Cls })[] }) {
+function SessionList({ items, t, l }: { items: (Cls["class_sessions"][number] & { cls: Cls })[]; t: Text; l: Locale }) {
   return (
     <ul className="grid gap-2">
       {items.map((s) => (
@@ -79,14 +120,14 @@ function SessionList({ items }: { items: (Cls["class_sessions"][number] & { cls:
             className="grid grid-cols-[84px_1fr_auto] items-center gap-3 rounded-[10px] border border-line px-3.5 py-3 no-underline transition hover:border-brand hover:bg-brand-tint"
           >
             <span className="text-sm tabular-nums">
-              <b className="block font-medium text-ink">{fmtTime(s.starts_at)}</b>
-              <span className="text-soft">{fmtDate(s.starts_at)}</span>
+              <b className="block font-medium text-ink">{fmtTime(s.starts_at, l)}</b>
+              <span className="text-soft">{fmtDate(s.starts_at, l)}</span>
             </span>
             <span className="min-w-0">
               <b className="block truncate font-medium text-ink">{s.cls.title}</b>
-              <span className="hint block truncate">คาบ {s.session_no} · {s.topic}{s.cls.room ? ` · ${s.cls.room}` : ""}</span>
+              <span className="hint block truncate">{t.session(s.session_no, s.topic)}{s.cls.room ? ` · ${s.cls.room}` : ""}</span>
             </span>
-            <span className="text-sm font-medium text-brand">เช็กชื่อ</span>
+            <span className="text-sm font-medium text-brand">{t.rollCall}</span>
           </Link>
         </li>
       ))}

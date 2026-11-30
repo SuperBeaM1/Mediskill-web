@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { bkkParts } from "./format";
+import type { Locale } from "./i18n";
 
 /**
  * 6-I scores (0–100) computed live from game rounds and teacher roll call.
@@ -16,13 +17,95 @@ export const SIX_KEYS = ["iq", "ef", "eq", "aq", "mq", "sq"] as const;
 export type SixKey = (typeof SIX_KEYS)[number];
 export type SixScores = Record<SixKey, number | null>;
 
-export const SIX_LABEL: Record<SixKey, string> = {
-  iq: "ความจำและตรรกะ",
-  ef: "ควบคุมตนเองและต้านสิ่งรบกวน",
-  eq: "จดจ่อและคุมอารมณ์",
-  aq: "ลุกขึ้นใหม่หลังพลาด",
-  mq: "วินัยในการฝึก",
-  sq: "เข้าร่วมกิจกรรมกลุ่ม",
+export const SIX_LABEL: Record<Locale, Record<SixKey, string>> = {
+  th: {
+    iq: "ความจำและตรรกะ",
+    ef: "ควบคุมตนเองและต้านสิ่งรบกวน",
+    eq: "จดจ่อและคุมอารมณ์",
+    aq: "ลุกขึ้นใหม่หลังพลาด",
+    mq: "วินัยในการฝึก",
+    sq: "เข้าร่วมกิจกรรมกลุ่ม",
+  },
+  en: {
+    iq: "Memory and logic",
+    ef: "Self-control and resisting distraction",
+    eq: "Focus and emotional control",
+    aq: "Bouncing back after mistakes",
+    mq: "Practice discipline",
+    sq: "Group participation",
+  },
+  zh: {
+    iq: "记忆与逻辑",
+    ef: "自我控制与抗干扰",
+    eq: "专注与情绪管理",
+    aq: "失误后重新振作",
+    mq: "练习自律",
+    sq: "参与团体活动",
+  },
+};
+
+type BasisText = {
+  iq: (span: string, n: number) => string;
+  iqNone: string;
+  ef: (acc: number, n: number) => string;
+  efNone: string;
+  eqFocus: (n: number) => string;
+  eqBreath: (min: number) => string;
+  eqNone: string;
+  aq: (chances: number, retries: number) => string;
+  aqNone: string;
+  mq: (days: number) => string;
+  mqNone: string;
+  sq: (present: number, total: number) => string;
+  sqNone: string;
+};
+
+const BASIS: Record<Locale, BasisText> = {
+  th: {
+    iq: (s, n) => `จำลำดับได้ยาวสุดเฉลี่ย ${s} ช่อง (Memory Sequence ${n} รอบที่ดีที่สุด)`,
+    iqNone: "ยังไม่ได้เล่น Memory Sequence เดือนนี้",
+    ef: (a, n) => `แม่นยำเฉลี่ย ${a}% จาก Go/No-Go และ Stroop ${n} รอบ`,
+    efNone: "ยังไม่ได้เล่น Go/No-Go หรือ Stroop เดือนนี้",
+    eqFocus: (n) => `ครูให้คะแนนจดจ่อเฉลี่ย ${n}`,
+    eqBreath: (m) => `ฝึกหายใจ ${m} นาที`,
+    eqNone: "ยังไม่มีคะแนนจดจ่อจากครูหรือการฝึกหายใจ",
+    aq: (c, r) => `ทำได้ต่ำกว่าสถิติตัวเอง ${c} ครั้ง และลองใหม่ทันที ${r} ครั้ง`,
+    aqNone: "ข้อมูลยังไม่พอ ต้องเล่นซ้ำหลายรอบก่อน",
+    mq: (d) => `ฝึก ${d} วันในเดือนนี้ (เป้าหมาย 20 วัน)`,
+    mqNone: "ยังไม่ได้ฝึกเดือนนี้",
+    sq: (p, t) => `เข้าเรียน ${p} จาก ${t} คาบที่ครูเช็กชื่อแล้ว`,
+    sqNone: "ยังไม่มีการเช็กชื่อในคลาส",
+  },
+  en: {
+    iq: (s, n) => `Average longest sequence of ${s} pads (best ${n} Memory Sequence rounds)`,
+    iqNone: "No Memory Sequence played this month",
+    ef: (a, n) => `Average accuracy ${a}% over ${n} Go/No-Go and Stroop rounds`,
+    efNone: "No Go/No-Go or Stroop played this month",
+    eqFocus: (n) => `Teacher focus score averages ${n}`,
+    eqBreath: (m) => `${m} min of breathing practice`,
+    eqNone: "No teacher focus score or breathing practice yet",
+    aq: (c, r) => `Scored below personal best ${c} times and retried right away ${r} times`,
+    aqNone: "Not enough data yet; needs several repeat rounds",
+    mq: (d) => `Practised ${d} days this month (goal: 20 days)`,
+    mqNone: "No practice this month yet",
+    sq: (p, t) => `Attended ${p} of ${t} sessions with roll call`,
+    sqNone: "No class roll call yet",
+  },
+  zh: {
+    iq: (s, n) => `平均最长记住 ${s} 格（Memory Sequence 最佳 ${n} 轮）`,
+    iqNone: "本月尚未玩 Memory Sequence",
+    ef: (a, n) => `Go/No-Go 与 Stroop 共 ${n} 轮，平均准确率 ${a}%`,
+    efNone: "本月尚未玩 Go/No-Go 或 Stroop",
+    eqFocus: (n) => `老师专注评分平均 ${n}`,
+    eqBreath: (m) => `呼吸练习 ${m} 分钟`,
+    eqNone: "尚无老师专注评分或呼吸练习记录",
+    aq: (c, r) => `${c} 次低于个人最佳，其中 ${r} 次立即重试`,
+    aqNone: "数据不足，需要多玩几轮",
+    mq: (d) => `本月练习 ${d} 天（目标 20 天）`,
+    mqNone: "本月尚未练习",
+    sq: (p, t) => `已点名的 ${t} 节课中出席 ${p} 节`,
+    sqNone: "课堂尚未点名",
+  },
 };
 
 export type GameRound = { created_at: string; score: number; accuracy: number | null; duration_s: number; code: string };
@@ -42,7 +125,8 @@ export function lastMonths(now: number, count: number) {
   });
 }
 
-export function computeSixI(rounds: GameRound[], calls: RollCall[], month: string): { scores: SixScores; basis: SixBasis } {
+export function computeSixI(rounds: GameRound[], calls: RollCall[], month: string, l: Locale): { scores: SixScores; basis: SixBasis } {
+  const t = BASIS[l];
   const g = rounds.filter((r) => monthKeyOf(r.created_at) === month).sort((a, b) => a.created_at.localeCompare(b.created_at));
   const c = calls.filter((r) => monthKeyOf(r.starts_at) === month);
 
@@ -82,14 +166,14 @@ export function computeSixI(rounds: GameRound[], calls: RollCall[], month: strin
   return {
     scores: { iq, ef, eq, aq, mq, sq },
     basis: {
-      iq: spans.length ? `จำลำดับได้ยาวสุดเฉลี่ย ${span!.toFixed(1)} ช่อง (Memory Sequence ${spans.length} รอบที่ดีที่สุด)` : "ยังไม่ได้เล่น Memory Sequence เดือนนี้",
-      ef: accs.length ? `แม่นยำเฉลี่ย ${Math.round(avg(accs)!)}% จาก Go/No-Go และ Stroop ${accs.length} รอบ` : "ยังไม่ได้เล่น Go/No-Go หรือ Stroop เดือนนี้",
+      iq: spans.length ? t.iq(span!.toFixed(1), spans.length) : t.iqNone,
+      ef: accs.length ? t.ef(Math.round(avg(accs)!), accs.length) : t.efNone,
       eq: eqParts.length
-        ? [focus != null ? `ครูให้คะแนนจดจ่อเฉลี่ย ${Math.round(focus)}` : null, breathMin > 0 ? `ฝึกหายใจ ${Math.round(breathMin)} นาที` : null].filter(Boolean).join(" · ")
-        : "ยังไม่มีคะแนนจดจ่อจากครูหรือการฝึกหายใจ",
-      aq: chances >= 2 ? `ทำได้ต่ำกว่าสถิติตัวเอง ${chances} ครั้ง และลองใหม่ทันที ${retries} ครั้ง` : "ข้อมูลยังไม่พอ ต้องเล่นซ้ำหลายรอบก่อน",
-      mq: days ? `ฝึก ${days} วันในเดือนนี้ (เป้าหมาย 20 วัน)` : "ยังไม่ได้ฝึกเดือนนี้",
-      sq: c.length ? `เข้าเรียน ${present} จาก ${c.length} คาบที่ครูเช็กชื่อแล้ว` : "ยังไม่มีการเช็กชื่อในคลาส",
+        ? [focus != null ? t.eqFocus(Math.round(focus)) : null, breathMin > 0 ? t.eqBreath(Math.round(breathMin)) : null].filter(Boolean).join(" · ")
+        : t.eqNone,
+      aq: chances >= 2 ? t.aq(chances, retries) : t.aqNone,
+      mq: days ? t.mq(days) : t.mqNone,
+      sq: c.length ? t.sq(present, c.length) : t.sqNone,
     },
   };
 }

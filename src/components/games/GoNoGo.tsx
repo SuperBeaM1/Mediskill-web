@@ -2,7 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { nowMs, rand } from "@/lib/format";
+import { dict } from "@/lib/i18n";
+import { useLocale } from "../LocaleProvider";
 import { GameResult, StartButton, useReport } from "./ui";
+
+const T = dict({
+  th: { perfect: "ใจนิ่งมาก ไม่โดนระเบิดเลย!", good: "ดีมาก ลองอีกรอบนะ", hits: "กดผลไม้ทัน", bombs: "กดโดนระเบิด", speed: "ความไวเฉลี่ย", round: (n: number, of: number) => `รอบ ${n}/${of} · กดปุ่มหรือ Spacebar`, press: "กด" },
+  en: { perfect: "So calm, no bombs at all!", good: "Well done, try another round", hits: "Fruit tapped", bombs: "Bombs tapped", speed: "Average speed", round: (n: number, of: number) => `Round ${n}/${of} · tap the button or Space`, press: "Tap" },
+  zh: { perfect: "心很静，一个炸弹都没碰！", good: "很棒，再来一轮吧", hits: "及时点中水果", bombs: "误点炸弹", speed: "平均反应速度", round: (n: number, of: number) => `第 ${n}/${of} 轮 · 点按钮或按空格键`, press: "点击" },
+});
 
 const TRIALS = 20;
 const GO = ["🍎", "🍌", "🍇", "🍊", "🍓"];
@@ -12,6 +20,7 @@ type Stats = { hit: number; miss: number; falseAlarm: number; rts: number[] };
 const EMPTY: Stats = { hit: 0, miss: 0, falseAlarm: 0, rts: [] };
 
 export function GoNoGo() {
+  const t = T[useLocale()];
   const [running, setRunning] = useState(false);
   const [done, setDone] = useState(false);
   const [trial, setTrial] = useState(0);
@@ -95,8 +104,8 @@ export function GoNoGo() {
     const avg = stats.rts.length ? Math.round(stats.rts.reduce((a, b) => a + b, 0) / stats.rts.length) : 0;
     return (
       <GameResult
-        title={stats.falseAlarm === 0 ? "ใจนิ่งมาก ไม่โดนระเบิดเลย!" : "ดีมาก ลองอีกรอบนะ"}
-        stats={[["กดผลไม้ทัน", `${stats.hit}/${goCount}`], ["กดโดนระเบิด", `${stats.falseAlarm}`], ["ความไวเฉลี่ย", `${avg} ms`]]}
+        title={stats.falseAlarm === 0 ? t.perfect : t.good}
+        stats={[[t.hits, `${stats.hit}/${goCount}`], [t.bombs, `${stats.falseAlarm}`], [t.speed, `${avg} ms`]]}
         onRetry={start}
       />
     );
@@ -105,10 +114,10 @@ export function GoNoGo() {
 
   return (
     <div className="grid justify-items-center gap-4">
-      <p className="hint">รอบ {trial + 1}/{TRIALS} · กดปุ่มหรือ Spacebar</p>
+      <p className="hint">{t.round(trial + 1, TRIALS)}</p>
       <button
         onClick={press}
-        aria-label="กด"
+        aria-label={t.press}
         className={`grid aspect-square w-full max-w-[260px] cursor-pointer place-items-center rounded-full border-4 text-[96px] transition ${flash === "ok" ? "border-brand bg-brand-tint" : flash === "bad" ? "border-coral bg-coral-tint" : "border-line bg-mute"}`}
       >
         <span aria-hidden="true">{item ?? ""}</span>

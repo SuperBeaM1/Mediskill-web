@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHead } from "@/components/ChildSwitcher";
-import { bkkParts, fmtBaht, fmtDate, nowMs } from "@/lib/format";
+import { bkkParts, fmtBaht, fmtDate, fmtMonth, nowMs } from "@/lib/format";
+import { dict } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale";
 import { lastMonths } from "@/lib/sixI";
 import { requireAdmin } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "สรุปยอดรายเดือน" };
-
-const TH_MONTH = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
-const label = (k: string) => `${TH_MONTH[Number(k.slice(5)) - 1]} ${(Number(k.slice(0, 4)) + 543) % 100}`;
 const startOf = (k: string) => `${k}-01T00:00:00+07:00`;
 const nextMonth = (k: string) => {
   const d = new Date(Date.UTC(Number(k.slice(0, 4)), Number(k.slice(5)), 1));
@@ -17,7 +15,53 @@ const nextMonth = (k: string) => {
 
 type Paid = { id: string; amount: number; description: string; paid_at: string; parent: { full_name: string } | null };
 
-export default async function RevenuePage({ searchParams }: PageProps<"/admin/revenue">) {
+const T = dict({
+  th: {
+    title: "สรุปยอดรายเดือน",
+    sub: (m: string) => `เดือน${m} · นับเฉพาะรายการที่แอดมินอนุมัติแล้ว`,
+    pickMonth: "เลือกเดือน", view: "ดู",
+    revenue: "รายรับเดือนนี้", prev: (n: string) => `เดือนก่อน ${n} ฿`,
+    approved: "รายการที่อนุมัติ", byApproval: "นับตามวันที่อนุมัติสลิป",
+    review: "รอตรวจสลิป", unpaid: "ยังไม่ชำระ", items: (n: number) => `${n} รายการ`,
+    trend: (n: number) => `รายรับย้อนหลัง ${n} เดือน`, trendLabel: (m: string, v: string) => `${m} ${v} บาท`,
+    byItem: "แยกตามรายการ", noItems: "ยังไม่มีรายการที่อนุมัติในเดือนนี้",
+    list: (n: number) => `รายการที่อนุมัติ (${n})`, none: "ไม่มีรายการ",
+    cols: ["วันที่อนุมัติ", "ผู้ปกครอง", "รายการ", "ยอด (฿)"], total: "รวม",
+  },
+  en: {
+    title: "Monthly revenue",
+    sub: (m: string) => `${m} · only payments approved by an admin`,
+    pickMonth: "Choose month", view: "View",
+    revenue: "Revenue this month", prev: (n: string) => `Last month ${n} ฿`,
+    approved: "Approved payments", byApproval: "Counted by slip approval date",
+    review: "Slips to review", unpaid: "Unpaid", items: (n: number) => `${n} items`,
+    trend: (n: number) => `Revenue, last ${n} months`, trendLabel: (m: string, v: string) => `${m} ${v} baht`,
+    byItem: "By item", noItems: "No approved payments this month yet",
+    list: (n: number) => `Approved payments (${n})`, none: "Nothing here",
+    cols: ["Approved on", "Parent", "Item", "Amount (฿)"], total: "Total",
+  },
+  zh: {
+    title: "月度营收",
+    sub: (m: string) => `${m} · 仅统计管理员已审核通过的款项`,
+    pickMonth: "选择月份", view: "查看",
+    revenue: "本月收入", prev: (n: string) => `上月 ${n} ฿`,
+    approved: "已通过的款项", byApproval: "按凭证审核日期统计",
+    review: "待审核凭证", unpaid: "未付款", items: (n: number) => `${n} 笔`,
+    trend: (n: number) => `近 ${n} 个月收入`, trendLabel: (m: string, v: string) => `${m} ${v} 泰铢`,
+    byItem: "按项目", noItems: "本月还没有已通过的款项",
+    list: (n: number) => `已通过的款项（${n}）`, none: "没有记录",
+    cols: ["审核日期", "家长", "项目", "金额（฿）"], total: "合计",
+  },
+});
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: T[await getLocale()].title };
+}
+
+export default async function RevenuePage({ searchParams }: PageProps<"/[lang]/admin/revenue">) {
+  const l = await getLocale();
+  const t = T[l];
+  const label = (k: string) => fmtMonth(k, l);
   const sp = await searchParams;
   const options = lastMonths(nowMs(), 12);
   const month = typeof sp.m === "string" && options.includes(sp.m) ? sp.m : options[11];
@@ -59,30 +103,30 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/re
   const countOf = (s: string) => openRows.filter((r) => r.status === s).length;
 
   const stats: [string, string, string][] = [
-    ["รายรับเดือนนี้", `${fmtBaht(total)} ฿`, prevTotal == null ? "" : `เดือนก่อน ${fmtBaht(prevTotal)} ฿`],
-    ["รายการที่อนุมัติ", `${inMonth.length}`, "นับตามวันที่อนุมัติสลิป"],
-    ["รอตรวจสลิป", `${fmtBaht(sumOf("submitted"))} ฿`, `${countOf("submitted")} รายการ`],
-    ["ยังไม่ชำระ", `${fmtBaht(sumOf("pending"))} ฿`, `${countOf("pending")} รายการ`],
+    [t.revenue, `${fmtBaht(total)} ฿`, prevTotal == null ? "" : t.prev(fmtBaht(prevTotal))],
+    [t.approved, `${inMonth.length}`, t.byApproval],
+    [t.review, `${fmtBaht(sumOf("submitted"))} ฿`, t.items(countOf("submitted"))],
+    [t.unpaid, `${fmtBaht(sumOf("pending"))} ฿`, t.items(countOf("pending"))],
   ];
 
   return (
     <>
-      <PageHead title="สรุปยอดรายเดือน" sub={`เดือน${label(month)} · นับเฉพาะรายการที่แอดมินอนุมัติแล้ว`}>
+      <PageHead title={t.title} sub={t.sub(label(month))}>
         <form className="flex gap-2">
-          <label htmlFor="m" className="sr-only">เลือกเดือน</label>
+          <label htmlFor="m" className="sr-only">{t.pickMonth}</label>
           <select id="m" name="m" defaultValue={month} className="input min-h-11">
             {[...options].reverse().map((k) => (
               <option key={k} value={k}>{label(k)}</option>
             ))}
           </select>
-          <button className="btn-ghost min-h-11">ดู</button>
+          <button className="btn-ghost min-h-11">{t.view}</button>
         </form>
       </PageHead>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {stats.map(([t, v, h]) => (
-          <div key={t} className="panel gap-1">
-            <span className="text-sm text-soft">{t}</span>
+        {stats.map(([k, v, h]) => (
+          <div key={k} className="panel gap-1">
+            <span className="text-sm text-soft">{k}</span>
             <b className="font-display text-[clamp(22px,3vw,30px)] leading-tight tabular-nums">{v}</b>
             {h && <span className="hint">{h}</span>}
           </div>
@@ -91,8 +135,8 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/re
 
       <div className="grid gap-5 lg:grid-cols-2">
         <section className="panel" aria-labelledby="h-trend">
-          <h2 id="h-trend" className="text-lg font-semibold">รายรับย้อนหลัง {trend.length} เดือน</h2>
-          <ol className="flex h-48 items-end gap-3" role="img" aria-label={trend.map((k) => `${label(k)} ${fmtBaht(byMonth.get(k) ?? 0)} บาท`).join(", ")}>
+          <h2 id="h-trend" className="text-lg font-semibold">{t.trend(trend.length)}</h2>
+          <ol className="flex h-48 items-end gap-3" role="img" aria-label={trend.map((k) => t.trendLabel(label(k), fmtBaht(byMonth.get(k) ?? 0))).join(", ")}>
             {trend.map((k) => {
               const v = byMonth.get(k) ?? 0;
               return (
@@ -107,9 +151,9 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/re
         </section>
 
         <section className="panel" aria-labelledby="h-items">
-          <h2 id="h-items" className="text-lg font-semibold">แยกตามรายการ</h2>
+          <h2 id="h-items" className="text-lg font-semibold">{t.byItem}</h2>
           {items.length === 0 ? (
-            <p className="hint">ยังไม่มีรายการที่อนุมัติในเดือนนี้</p>
+            <p className="hint">{t.noItems}</p>
           ) : (
             <ul className="grid gap-2.5">
               {items.map(([d, { sum, n }]) => (
@@ -129,24 +173,24 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/re
       </div>
 
       <section className="panel" aria-labelledby="h-list">
-        <h2 id="h-list" className="text-lg font-semibold">รายการที่อนุมัติ ({inMonth.length})</h2>
+        <h2 id="h-list" className="text-lg font-semibold">{t.list(inMonth.length)}</h2>
         {inMonth.length === 0 ? (
-          <p className="hint">ไม่มีรายการ</p>
+          <p className="hint">{t.none}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[520px] text-left text-[15px]">
               <thead className="border-b border-line text-sm text-soft">
                 <tr>
-                  <th className="py-2 font-medium">วันที่อนุมัติ</th>
-                  <th className="py-2 font-medium">ผู้ปกครอง</th>
-                  <th className="py-2 font-medium">รายการ</th>
-                  <th className="py-2 text-right font-medium">ยอด (฿)</th>
+                  <th className="py-2 font-medium">{t.cols[0]}</th>
+                  <th className="py-2 font-medium">{t.cols[1]}</th>
+                  <th className="py-2 font-medium">{t.cols[2]}</th>
+                  <th className="py-2 text-right font-medium">{t.cols[3]}</th>
                 </tr>
               </thead>
               <tbody>
                 {inMonth.map((r) => (
                   <tr key={r.id} className="border-b border-line last:border-0">
-                    <td className="py-2.5 tabular-nums">{fmtDate(r.paid_at)}</td>
+                    <td className="py-2.5 tabular-nums">{fmtDate(r.paid_at, l)}</td>
                     <td className="py-2.5">{r.parent?.full_name ?? "–"}</td>
                     <td className="py-2.5">{r.description}</td>
                     <td className="py-2.5 text-right tabular-nums">{fmtBaht(r.amount)}</td>
@@ -155,7 +199,7 @@ export default async function RevenuePage({ searchParams }: PageProps<"/admin/re
               </tbody>
               <tfoot>
                 <tr className="border-t-2 border-line font-semibold">
-                  <td colSpan={3} className="py-2.5">รวม</td>
+                  <td colSpan={3} className="py-2.5">{t.total}</td>
                   <td className="py-2.5 text-right tabular-nums">{fmtBaht(total)}</td>
                 </tr>
               </tfoot>

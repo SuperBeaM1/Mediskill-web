@@ -2,20 +2,89 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChildSwitcher, PageHead } from "@/components/ChildSwitcher";
 import { getEnrollment, getFamily, getSessions, type SessionRow } from "@/lib/data";
-import { bkkParts, fmtDate, fmtTime, nowMs } from "@/lib/format";
+import { DOW, bkkParts, fmtDate, fmtMonthLong, fmtTime, nowMs } from "@/lib/format";
+import { dict, type Locale } from "@/lib/i18n";
+import { getLocale } from "@/lib/locale";
 import { requireUser } from "@/lib/supabase/server";
 import { cancelLeave, requestLeave } from "../actions";
 
-export const metadata: Metadata = { title: "ตารางเรียน" };
-
-const MONTHS = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
 const HOUR = 3600e3;
 
-export default async function SchedulePage({ searchParams }: PageProps<"/app/schedule">) {
+const T = dict({
+  th: {
+    title: "ตารางเรียน",
+    noKids: "ยังไม่มีผู้เรียนในบัญชีนี้ เพิ่มได้ที่หน้าภาพรวม",
+    notEnrolled: (n: string) => `${n}ยังไม่ได้ลงทะเบียนรอบเรียน`,
+    pickHere: "เลือกรอบเรียนได้ที่หน้าภาพรวม",
+    pick: "เลือกรอบเรียน",
+    prev: "เดือนก่อน", next: "เดือนถัดไป",
+    present: "มาเรียน", absent: "ขาด", upcoming: "คาบที่จะถึง", leaveReq: "แจ้งลา", leave: "ลา", waiting: "รอเช็กชื่อ",
+    upTitle: "คาบที่กำลังจะมาถึง",
+    upHint: "แจ้งลาได้ก่อนเรียน 24 ชม.",
+    noUp: "ไม่มีคาบที่จะถึงในรอบนี้",
+    session: (n: number, topic: string) => `คาบ ${n} · ${topic}`,
+    leaveDone: "แจ้งลาแล้ว",
+    askLeave: "แจ้งลา",
+    cancelLeave: "ยกเลิกลา",
+    tooLate: "ใกล้เวลาเรียนแล้ว",
+    makeup: "เรียนชดเชย",
+    makeupHave: (n: string, c: number) => `${n}มีสิทธิ์เรียนชดเชย ${c} คาบ ทีมดูแลผู้ปกครองจะติดต่อนัดรอบชดเชยทาง LINE`,
+    makeupHow: "แจ้งลาล่วงหน้า 24 ชม. ได้สิทธิ์เรียนชดเชย ทีมดูแลผู้ปกครองจะติดต่อนัดรอบให้",
+  },
+  en: {
+    title: "Schedule",
+    noKids: "No learners on this account yet. Add one on the Overview page",
+    notEnrolled: (n: string) => `${n} isn't enrolled in a class yet`,
+    pickHere: "Choose a class on the Overview page",
+    pick: "Choose a class",
+    prev: "Previous month", next: "Next month",
+    present: "Present", absent: "Absent", upcoming: "Upcoming", leaveReq: "Leave requested", leave: "Leave", waiting: "Awaiting roll call",
+    upTitle: "Upcoming sessions",
+    upHint: "Request leave at least 24 hrs before class",
+    noUp: "No upcoming sessions in this class",
+    session: (n: number, topic: string) => `Session ${n} · ${topic}`,
+    leaveDone: "Leave requested",
+    askLeave: "Request leave",
+    cancelLeave: "Cancel leave",
+    tooLate: "Too close to class",
+    makeup: "Make-up classes",
+    makeupHave: (n: string, c: number) => `${n} is entitled to ${c} make-up session(s). Our parent-care team will contact you on LINE to arrange them`,
+    makeupHow: "Request leave 24 hrs ahead to get a make-up session. Our parent-care team will arrange it with you",
+  },
+  zh: {
+    title: "课表",
+    noKids: "此账户还没有学员，可在概览页添加",
+    notEnrolled: (n: string) => `${n} 尚未报名班级`,
+    pickHere: "可在概览页选择班级",
+    pick: "选择班级",
+    prev: "上个月", next: "下个月",
+    present: "出席", absent: "缺席", upcoming: "即将上课", leaveReq: "已请假", leave: "请假", waiting: "待点名",
+    upTitle: "即将开始的课",
+    upHint: "须在上课前 24 小时请假",
+    noUp: "本期没有即将开始的课",
+    session: (n: number, topic: string) => `第 ${n} 节 · ${topic}`,
+    leaveDone: "已请假",
+    askLeave: "请假",
+    cancelLeave: "取消请假",
+    tooLate: "临近上课",
+    makeup: "补课",
+    makeupHave: (n: string, c: number) => `${n} 可补课 ${c} 节，家长服务团队会通过 LINE 联系您安排补课时间`,
+    makeupHow: "提前 24 小时请假即可获得补课资格，家长服务团队会为您安排",
+  },
+});
+type Text = (typeof T)["th"];
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: T[await getLocale()].title };
+}
+
+export default async function SchedulePage({ searchParams }: PageProps<"/[lang]/app/schedule">) {
+  const l = await getLocale();
+  const t = T[l];
   const sp = await searchParams;
   const { supabase } = await requireUser();
   const { kids, current } = await getFamily(supabase, typeof sp.child === "string" ? sp.child : undefined);
-  if (!current) return <PageHead title="ตารางเรียน" sub="ยังไม่มีผู้เรียนในบัญชีนี้ เพิ่มได้ที่หน้าภาพรวม" />;
+  if (!current) return <PageHead title={t.title} sub={t.noKids} />;
 
   const enrollment = await getEnrollment(supabase, current.id);
   const today = bkkParts(new Date());
@@ -23,7 +92,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/app/sch
   const [y, mo] = m.split("-").map(Number);
 
   const head = (
-    <PageHead title="ตารางเรียน" sub={enrollment ? `${enrollment.class.title} · ${enrollment.class.room ?? ""}` : `${current.nickname}ยังไม่ได้ลงทะเบียนรอบเรียน`}>
+    <PageHead title={t.title} sub={enrollment ? `${enrollment.class.title} · ${enrollment.class.room ?? ""}` : t.notEnrolled(current.nickname)}>
       <ChildSwitcher kids={kids} current={current} base="/app/schedule" />
     </PageHead>
   );
@@ -32,8 +101,8 @@ export default async function SchedulePage({ searchParams }: PageProps<"/app/sch
       <>
         {head}
         <section className="panel">
-          <p>เลือกรอบเรียนได้ที่หน้าภาพรวม</p>
-          <Link href={`/app?child=${current.id}`} className="btn-primary justify-self-start">เลือกรอบเรียน</Link>
+          <p>{t.pickHere}</p>
+          <Link href={`/app?child=${current.id}`} className="btn-primary justify-self-start">{t.pick}</Link>
         </section>
       </>
     );
@@ -53,10 +122,11 @@ export default async function SchedulePage({ searchParams }: PageProps<"/app/sch
   const offset = (first.getUTCDay() + 6) % 7; // Monday-first
   const daysIn = new Date(Date.UTC(y, mo, 0)).getUTCDate();
   const shift = (d: number) => {
-    const t = new Date(Date.UTC(y, mo - 1 + d, 1));
-    return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, "0")}`;
+    const x = new Date(Date.UTC(y, mo - 1 + d, 1));
+    return `${x.getUTCFullYear()}-${String(x.getUTCMonth() + 1).padStart(2, "0")}`;
   };
   const q = (month: string) => `/app/schedule?child=${current.id}&m=${month}`;
+  const mondayFirst = [...DOW[l].slice(1), DOW[l][0]];
 
   return (
     <>
@@ -64,12 +134,12 @@ export default async function SchedulePage({ searchParams }: PageProps<"/app/sch
       <div className="grid gap-5 lg:grid-cols-[1.25fr_.75fr]">
         <section className="panel" aria-labelledby="h-cal">
           <div className="flex items-center justify-between gap-3">
-            <Link href={q(shift(-1))} className="btn-ghost min-h-10 px-3" aria-label="เดือนก่อน">‹</Link>
-            <h2 id="h-cal" className="text-lg font-semibold">{MONTHS[mo - 1]} {y + 543}</h2>
-            <Link href={q(shift(1))} className="btn-ghost min-h-10 px-3" aria-label="เดือนถัดไป">›</Link>
+            <Link href={q(shift(-1))} className="btn-ghost min-h-10 px-3" aria-label={t.prev}>‹</Link>
+            <h2 id="h-cal" className="text-lg font-semibold">{fmtMonthLong(m, l)}</h2>
+            <Link href={q(shift(1))} className="btn-ghost min-h-10 px-3" aria-label={t.next}>›</Link>
           </div>
           <div className="grid grid-cols-7 gap-1.5">
-            {["จ", "อ", "พ", "พฤ", "ศ", "ส", "อา"].map((d) => (
+            {mondayFirst.map((d) => (
               <div key={d} className="text-center text-xs text-soft">{d}</div>
             ))}
             {Array.from({ length: offset }, (_, i) => <div key={`e${i}`} />)}
@@ -80,26 +150,26 @@ export default async function SchedulePage({ searchParams }: PageProps<"/app/sch
               return (
                 <div key={key} className={`flex min-h-12 min-w-0 flex-col justify-between gap-1 rounded-lg border p-1 text-[13px] tabular-nums sm:min-h-[60px] sm:p-1.5 ${isToday ? "border-2 border-ink font-semibold" : "border-line"} ${key < today.key ? "text-soft" : ""}`}>
                   <span>{d}</span>
-                  {byDay.get(key)?.map((s) => <DayTag key={s.id} s={s} now={now} />)}
+                  {byDay.get(key)?.map((s) => <DayTag key={s.id} s={s} now={now} t={t} l={l} />)}
                 </div>
               );
             })}
           </div>
           <div className="flex flex-wrap gap-4 text-[13px] text-soft">
-            <span><i className="mr-1.5 inline-block size-3 rounded bg-brand-tint align-[-1px]" />มาเรียน</span>
-            <span><i className="mr-1.5 inline-block size-3 rounded bg-coral-tint align-[-1px]" />ขาด</span>
-            <span><i className="mr-1.5 inline-block size-3 rounded bg-brand align-[-1px]" />คาบที่จะถึง</span>
-            <span><i className="mr-1.5 inline-block size-3 rounded bg-sun-tint align-[-1px]" />แจ้งลา</span>
+            <span><i className="mr-1.5 inline-block size-3 rounded bg-brand-tint align-[-1px]" />{t.present}</span>
+            <span><i className="mr-1.5 inline-block size-3 rounded bg-coral-tint align-[-1px]" />{t.absent}</span>
+            <span><i className="mr-1.5 inline-block size-3 rounded bg-brand align-[-1px]" />{t.upcoming}</span>
+            <span><i className="mr-1.5 inline-block size-3 rounded bg-sun-tint align-[-1px]" />{t.leaveReq}</span>
           </div>
         </section>
 
         <div className="grid min-w-0 content-start gap-5">
           <section className="panel" aria-labelledby="h-up">
             <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <h2 id="h-up" className="text-lg font-semibold">คาบที่กำลังจะมาถึง</h2>
-              <span className="hint">แจ้งลาได้ก่อนเรียน 24 ชม.</span>
+              <h2 id="h-up" className="text-lg font-semibold">{t.upTitle}</h2>
+              <span className="hint">{t.upHint}</span>
             </div>
-            {upcoming.length === 0 && <p className="text-soft">ไม่มีคาบที่จะถึงในรอบนี้</p>}
+            {upcoming.length === 0 && <p className="text-soft">{t.noUp}</p>}
             <div className="grid">
               {upcoming.map((s) => {
                 const canChange = new Date(s.starts_at).getTime() - now > 24 * HOUR;
@@ -108,15 +178,15 @@ export default async function SchedulePage({ searchParams }: PageProps<"/app/sch
                     <input type="hidden" name="session_id" value={s.id} />
                     <input type="hidden" name="child_id" value={current.id} />
                     <div className="min-w-0">
-                      คาบ {s.session_no} · {s.topic}
+                      {t.session(s.session_no, s.topic)}
                       <small className="block text-[13px] text-soft">
-                        {fmtDate(s.starts_at)} · {fmtTime(s.starts_at)}–{fmtTime(s.ends_at)} {s.leave && <span className="pill-wait ml-1">แจ้งลาแล้ว</span>}
+                        {fmtDate(s.starts_at, l)} · {fmtTime(s.starts_at, l)}–{fmtTime(s.ends_at, l)} {s.leave && <span className="pill-wait ml-1">{t.leaveDone}</span>}
                       </small>
                     </div>
                     {canChange ? (
-                      <button type="submit" className="btn-ghost min-h-10 px-3.5 text-sm">{s.leave ? "ยกเลิกลา" : "แจ้งลา"}</button>
+                      <button type="submit" className="btn-ghost min-h-10 px-3.5 text-sm">{s.leave ? t.cancelLeave : t.askLeave}</button>
                     ) : (
-                      <span className="hint">ใกล้เวลาเรียนแล้ว</span>
+                      <span className="hint">{t.tooLate}</span>
                     )}
                   </form>
                 );
@@ -124,12 +194,8 @@ export default async function SchedulePage({ searchParams }: PageProps<"/app/sch
             </div>
           </section>
           <section className="panel bg-brand-tint" aria-labelledby="h-mk">
-            <h2 id="h-mk" className="text-lg font-semibold">เรียนชดเชย</h2>
-            <p className="text-[15px] text-soft">
-              {leaves
-                ? `${current.nickname}มีสิทธิ์เรียนชดเชย ${leaves} คาบ ทีมดูแลผู้ปกครองจะติดต่อนัดรอบชดเชยทาง LINE`
-                : "แจ้งลาล่วงหน้า 24 ชม. ได้สิทธิ์เรียนชดเชย ทีมดูแลผู้ปกครองจะติดต่อนัดรอบให้"}
-            </p>
+            <h2 id="h-mk" className="text-lg font-semibold">{t.makeup}</h2>
+            <p className="text-[15px] text-soft">{leaves ? t.makeupHave(current.nickname, leaves) : t.makeupHow}</p>
           </section>
         </div>
       </div>
@@ -137,15 +203,15 @@ export default async function SchedulePage({ searchParams }: PageProps<"/app/sch
   );
 }
 
-function DayTag({ s, now }: { s: SessionRow; now: number }) {
+function DayTag({ s, now, t, l }: { s: SessionRow; now: number; t: Text; l: Locale }) {
   const [cls, text] = s.leave
-    ? ["bg-sun-tint text-sun", "ลา"]
+    ? ["bg-sun-tint text-sun", t.leave]
     : s.attendance
       ? s.attendance.present
-        ? ["bg-brand-tint text-brand", "มาเรียน"]
-        : ["bg-coral-tint text-coral", "ขาด"]
+        ? ["bg-brand-tint text-brand", t.present]
+        : ["bg-coral-tint text-coral", t.absent]
       : new Date(s.starts_at).getTime() > now
-        ? ["bg-brand text-brand-ink", fmtTime(s.starts_at)]
-        : ["bg-mute text-soft", "รอเช็กชื่อ"];
+        ? ["bg-brand text-brand-ink", fmtTime(s.starts_at, l)]
+        : ["bg-mute text-soft", t.waiting];
   return <span className={`truncate rounded px-1 text-center text-[10px] leading-normal sm:text-[11px] ${cls}`}>{text}</span>;
 }

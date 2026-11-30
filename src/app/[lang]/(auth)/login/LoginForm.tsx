@@ -2,11 +2,19 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { useLocale } from "@/components/LocaleProvider";
 import { login } from "../actions";
-import { FieldError } from "../AuthShell";
+import { FieldError } from "../FieldError";
 import { PasswordInput } from "../PasswordInput";
 
+const T = {
+  th: { email: "อีเมล", password: "รหัสผ่าน", pending: "กำลังเข้าสู่ระบบ…", submit: "เข้าสู่ระบบ", noAccount: "ยังไม่มีบัญชี?", register: "สมัครสมาชิก" },
+  en: { email: "Email", password: "Password", pending: "Logging in…", submit: "Log in", noAccount: "No account yet?", register: "Sign up" },
+  zh: { email: "邮箱", password: "密码", pending: "正在登录…", submit: "登录", noAccount: "还没有账户？", register: "注册" },
+};
+
 export function LoginForm() {
+  const t = T[useLocale()];
   const [state, action, pending] = useActionState(login, null);
   const f = state?.fields ?? {};
   const v = state?.values ?? {};
@@ -19,20 +27,20 @@ export function LoginForm() {
         </p>
       )}
       <div className="field">
-        <label htmlFor="email">อีเมล</label>
+        <label htmlFor="email">{t.email}</label>
         <input id="email" name="email" type="email" autoComplete="email" required className="input" defaultValue={v.email} aria-invalid={!!f.email} aria-describedby="email-err" />
         <FieldError id="email-err" msg={f.email} />
       </div>
       <div className="field">
-        <label htmlFor="password">รหัสผ่าน</label>
+        <label htmlFor="password">{t.password}</label>
         <PasswordInput id="password" autoComplete="current-password" invalid={!!f.password} />
         <FieldError id="password-err" msg={f.password} />
       </div>
       <button className="btn-primary w-full" type="submit" disabled={pending}>
-        {pending ? "กำลังเข้าสู่ระบบ…" : "เข้าสู่ระบบ"}
+        {pending ? t.pending : t.submit}
       </button>
       <p className="text-center text-sm text-soft">
-        ยังไม่มีบัญชี? <Link href="/register" className="text-brand">สมัครสมาชิก</Link>
+        {t.noAccount} <Link href="/register" className="text-brand">{t.register}</Link>
       </p>
     </form>
   );

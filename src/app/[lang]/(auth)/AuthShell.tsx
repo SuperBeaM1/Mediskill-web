@@ -1,7 +1,14 @@
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
+import { getLocale } from "@/lib/locale";
 
-export function AuthShell({
+const TABS = {
+  th: { nav: "สลับหน้า", login: "เข้าสู่ระบบ", register: "สมัครสมาชิก" },
+  en: { nav: "Switch page", login: "Log in", register: "Sign up" },
+  zh: { nav: "切换页面", login: "登录", register: "注册" },
+};
+
+export async function AuthShell({
   active,
   title,
   text,
@@ -16,6 +23,7 @@ export function AuthShell({
   note: string;
   children: React.ReactNode;
 }) {
+  const t = TABS[await getLocale()];
   return (
     <>
       <SiteHeader />
@@ -34,7 +42,7 @@ export function AuthShell({
           <p className="mt-auto border-t border-brand/25 pt-7 text-[15px] text-soft">{note}</p>
         </aside>
         <div className="order-1 min-w-0 rounded-2xl md:order-2 border border-line bg-surface p-6 shadow-lg shadow-ink/5 md:p-9">
-          <nav aria-label="สลับหน้า" className="mb-6 flex rounded-[10px] bg-mute p-1">
+          <nav aria-label={t.nav} className="mb-6 flex rounded-[10px] bg-mute p-1">
             {(["login", "register"] as const).map((k) => (
               <Link
                 key={k}
@@ -42,7 +50,7 @@ export function AuthShell({
                 aria-current={active === k ? "page" : undefined}
                 className={`flex min-h-11 flex-1 items-center justify-center rounded-lg font-display font-medium no-underline ${active === k ? "bg-surface text-ink shadow" : "text-soft"}`}
               >
-                {k === "login" ? "เข้าสู่ระบบ" : "สมัครสมาชิก"}
+                {t[k]}
               </Link>
             ))}
           </nav>
@@ -51,12 +59,4 @@ export function AuthShell({
       </main>
     </>
   );
-}
-
-export function FieldError({ msg, id }: { msg?: string; id: string }) {
-  return msg ? (
-    <span id={id} className="text-[13px] text-err">
-      {msg}
-    </span>
-  ) : null;
 }

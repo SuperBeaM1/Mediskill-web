@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AgeGroup } from "@/lib/format";
+import type { Locale } from "@/lib/i18n";
 
 export type Parent = {
   id: string;
@@ -16,12 +17,21 @@ export type Parent = {
   }[];
 };
 
-export const STATUS_FILTER = {
-  active: "กำลังเรียน",
-  pending: "รอชำระ",
-  none: "ยังไม่ลงทะเบียน",
-} as const;
-export type StatusFilter = keyof typeof STATUS_FILTER;
+export const STATUS_KEYS = ["active", "pending", "none"] as const;
+export type StatusFilter = (typeof STATUS_KEYS)[number];
+
+export const STATUS_FILTER: Record<Locale, Record<StatusFilter, string>> = {
+  th: { active: "กำลังเรียน", pending: "รอชำระ", none: "ยังไม่ลงทะเบียน" },
+  en: { active: "Studying", pending: "Unpaid", none: "Not enrolled" },
+  zh: { active: "在读", pending: "待付款", none: "未报名" },
+};
+
+/** Enrolment status labels, shared by the list and the CSV export. */
+export const ENR_LABEL: Record<Locale, Record<string, string>> = {
+  th: { active: "กำลังเรียน", pending: "รอชำระ", completed: "เรียนจบ", cancelled: "ยกเลิก" },
+  en: { active: "Studying", pending: "Unpaid", completed: "Completed", cancelled: "Cancelled" },
+  zh: { active: "在读", pending: "待付款", completed: "已结业", cancelled: "已取消" },
+};
 
 export type Filters = { q: string; age: AgeGroup | ""; status: StatusFilter | "" };
 
@@ -32,7 +42,7 @@ export function readFilters(sp: Record<string, string | string[] | undefined>, a
   return {
     q: s("q").trim().slice(0, 60),
     age: ages.includes(age) ? (age as AgeGroup) : "",
-    status: status in STATUS_FILTER ? (status as StatusFilter) : "",
+    status: (STATUS_KEYS as readonly string[]).includes(status) ? (status as StatusFilter) : "",
   };
 }
 

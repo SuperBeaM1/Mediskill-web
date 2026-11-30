@@ -1,8 +1,24 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE } from "@/lib/i18n";
 
 export async function proxy(request: NextRequest) {
-  let response = NextResponse.next({ request });
+  // Every route lives under app/[lang]. Links stay unprefixed (/courses) and are rewritten to
+  // /{lang}/courses from the cookie; an explicit /en/... URL also works and updates the cookie.
+  const path = request.nextUrl.pathname;
+  const first = path.split("/")[1];
+  const prefixed = isLocale(first);
+  const cookie = request.cookies.get(LOCALE_COOKIE)?.value;
+  const locale = prefixed ? first : isLocale(cookie) ? cookie : DEFAULT_LOCALE;
+  const route = prefixed ? path.slice(first.length + 1) || "/" : path;
+
+  const pass = () => {
+    if (prefixed) return NextResponse.next({ request });
+    const url = request.nextUrl.clone();
+    url.pathname = `/${locale}${path}`;
+    return NextResponse.rewrite(url, { request });
+  };
+  let response = pass();
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -14,7 +30,7 @@ export async function proxy(request: NextRequest) {
         },
         setAll(cookiesToSet) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-          response = NextResponse.next({ request });
+          response = pass();
           cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
         },
       },
@@ -26,18 +42,22 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const path = request.nextUrl.pathname;
-  if (!user && (path.startsWith("/app") || path.startsWith("/admin") || path.startsWith("/teacher"))) {
+  if (!user && (route.startsWith("/app") || route.startsWith("/admin") || route.startsWith("/teacher"))) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    return NextResponse.redirect(url);
+    return withLocale(NextResponse.redirect(url));
   }
-  if (user && (path === "/login" || path === "/register")) {
+  if (user && (route === "/login" || route === "/register")) {
     const url = request.nextUrl.clone();
     url.pathname = "/app";
-    return NextResponse.redirect(url);
+    return withLocale(NextResponse.redirect(url));
   }
-  return response;
+  return withLocale(response);
+
+  function withLocale(res: NextResponse) {
+    if (cookie !== locale) res.cookies.set(LOCALE_COOKIE, locale, { path: "/", maxAge: 31536000, sameSite: "lax" });
+    return res;
+  }
 }
 
 export const config = {
