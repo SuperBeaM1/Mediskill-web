@@ -1,24 +1,11 @@
 import type { Metadata } from "next";
 import { PageHead } from "@/components/ChildSwitcher";
-import { AGE_GROUP_LABEL, ageOf, fmtLongDate, type AgeGroup } from "@/lib/format";
+import Link from "next/link";
+import { AGE_GROUP_LABEL, ageOf, fmtLongDate } from "@/lib/format";
 import { requireAdmin } from "@/lib/supabase/server";
+import { filterQuery, loadParents, readFilters, STATUS_FILTER } from "./data";
 
 export const metadata: Metadata = { title: "นักเรียน" };
-
-type Parent = {
-  id: string;
-  full_name: string;
-  phone: string | null;
-  pdpa_consent_at: string | null;
-  created_at: string;
-  children: {
-    id: string;
-    nickname: string;
-    birth_year: number;
-    age_group: AgeGroup;
-    enrollments: { status: string; class: { title: string } | null }[];
-  }[];
-};
 
 const ENR: Record<string, [string, string]> = {
   active: ["pill-ok", "กำลังเรียน"],
@@ -29,33 +16,44 @@ const ENR: Record<string, [string, string]> = {
 
 export default async function StudentsPage({ searchParams }: PageProps<"/admin/students">) {
   const sp = await searchParams;
-  const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 60) : "";
+  const f = readFilters(sp, Object.keys(AGE_GROUP_LABEL));
+  const { q } = f;
+  const filtered = !!(f.q || f.age || f.status);
   const { supabase } = await requireAdmin();
-
-  let query = supabase
-    .from("profiles")
-    .select("id, full_name, phone, pdpa_consent_at, created_at, children(id, nickname, birth_year, age_group, enrollments(status, class:classes(title)))")
-    .eq("role", "parent")
-    .order("created_at", { ascending: false })
-    .limit(100);
-  if (q) {
-    const name = q.replace(/[%,()*\\]/g, "");
-    const digits = q.replace(/\D/g, "");
-    query = query.or([name && `full_name.ilike.%${name}%`, digits && `phone.ilike.%${digits}%`].filter(Boolean).join(",") || "full_name.eq.");
-  }
-  const parents = ((await query).data ?? []) as unknown as Parent[];
+  const parents = await loadParents(supabase, f, 200);
 
   return (
     <>
       <PageHead title="นักเรียน" sub={`ผู้ปกครอง ${parents.length} บัญชี · เด็ก ${parents.reduce((a, p) => a + p.children.length, 0)} คน`}>
-        <form className="flex w-full gap-2 sm:w-auto" role="search">
-          <label htmlFor="q" className="sr-only">ค้นหาชื่อหรือเบอร์โทร</label>
-          <input id="q" name="q" defaultValue={q} placeholder="ค้นหาชื่อผู้ปกครองหรือเบอร์โทร" className="input sm:w-72" />
-          <button className="btn-ghost">ค้นหา</button>
-        </form>
+        <a href={`/admin/students/export${filterQuery(f)}`} className="btn-ghost" download>ส่งออก CSV</a>
       </PageHead>
 
-      {parents.length === 0 && <p className="panel hint">{q ? `ไม่พบ “${q}”` : "ยังไม่มีผู้ปกครองสมัคร"}</p>}
+      <form className="panel grid gap-3 sm:grid-cols-[1fr_auto_auto_auto] sm:items-end" role="search">
+        <div className="field">
+          <label htmlFor="q">ค้นหา</label>
+          <input id="q" name="q" defaultValue={q} placeholder="ชื่อผู้ปกครองหรือเบอร์โทร" className="input" />
+        </div>
+        <div className="field">
+          <label htmlFor="age">ช่วงวัย</label>
+          <select id="age" name="age" defaultValue={f.age} className="input">
+            <option value="">ทุกช่วงวัย</option>
+            {Object.entries(AGE_GROUP_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor="status">สถานะ</label>
+          <select id="status" name="status" defaultValue={f.status} className="input">
+            <option value="">ทุกสถานะ</option>
+            {Object.entries(STATUS_FILTER).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          </select>
+        </div>
+        <div className="flex gap-2">
+          <button className="btn-primary">กรอง</button>
+          {filtered && <Link href="/admin/students" className="btn-ghost">ล้าง</Link>}
+        </div>
+      </form>
+
+      {parents.length === 0 && <p className="panel hint">{filtered ? "ไม่พบผู้เรียนตามเงื่อนไขนี้" : "ยังไม่มีผู้ปกครองสมัคร"}</p>}
 
       <div className="grid gap-4 xl:grid-cols-2">
         {parents.map((p) => (
