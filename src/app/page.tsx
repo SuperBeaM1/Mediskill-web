@@ -32,7 +32,6 @@ const PLANS = [
 
 const TRUST = [
   ["ครูผ่านการอบรม PAC'C", "ใช้คู่มือการสอนมาตรฐานเดียวกัน"],
-  ["ที่ปรึกษาด้านจิตวิทยา", "ตรวจเนื้อหาและเกมทุกเลเวล"],
   ["รายงานทุกเดือน", "คะแนนจริงจากเกมและบันทึกครู"],
   ["ข้อมูลปลอดภัยตาม PDPA", "เก็บผู้เรียนแค่ชื่อเล่นกับปีเกิด"],
 ] as const;
@@ -74,9 +73,9 @@ export default function Home() {
           <BreathCircle />
         </section>
 
-        <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-line bg-surface lg:grid-cols-4" aria-label="จุดที่มั่นใจได้">
+        <div className="grid grid-cols-1 overflow-hidden rounded-xl border border-line bg-surface sm:grid-cols-3" aria-label="จุดที่มั่นใจได้">
           {TRUST.map(([t, s], i) => (
-            <div key={t} className={`grid min-w-0 gap-0.5 px-5 py-4 ${i % 2 ? "border-l border-line" : ""} ${i >= 2 ? "border-t border-line lg:border-t-0" : ""} ${i === 2 ? "lg:border-l" : ""}`}>
+            <div key={t} className={`grid min-w-0 gap-0.5 px-5 py-4 ${i > 0 ? "border-t border-line sm:border-t-0 sm:border-l" : ""}`}>
               <b className="font-display text-[15px] font-semibold">{t}</b>
               <span className="text-[13px] text-soft">{s}</span>
             </div>

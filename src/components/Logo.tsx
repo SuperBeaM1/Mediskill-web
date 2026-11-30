@@ -20,12 +20,9 @@ export function Logo({ href = "/" }: { href?: string }) {
   return (
     <Link href={href} aria-label="MeditSkill หน้าแรก" className="flex items-center gap-2.5 no-underline">
       <Sphere className="size-9" id="logo-sphere" />
-      <span className="grid leading-none">
-        <span className="font-display text-[22px] font-semibold tracking-tight">
-          <span className="text-brand">Medit</span>
-          <span className="text-[#F5A800]">Skill</span>
-        </span>
-        <span className="mt-1 hidden text-[11px] font-medium text-soft sm:block">ศูนย์พัฒนาทักษะสมาธิเมดิทสกิล</span>
+      <span className="font-display text-[22px] font-semibold leading-none tracking-tight">
+        <span className="text-brand">Medit</span>
+        <span className="text-[#F5A800]">Skill</span>
       </span>
     </Link>
   );
