@@ -229,7 +229,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/[lang]/app
     <>
       {head}
       {enrollment.status === "pending" && (
-        <p className="rounded-xl bg-sun-tint px-4 py-3 text-[15px]">
+        <p className="rounded-xl bg-sun-tint px-4 py-3 text-[0.9375rem]">
           {t.pending(enrollment.class.course.name)}{" "}
           <Link href="/app/billing" className="font-medium text-brand">{t.toBilling}</Link>
         </p>
@@ -266,7 +266,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/[lang]/app
           {sixRows ? <SixIBars rows={sixRows} label={t.sixOf(current.nickname)} /> : <p className="text-soft">{t.sixNone}</p>}
           <Link href={`/app/report?child=${current.id}`} className="text-sm font-medium text-brand">{t.sixFull}</Link>
           {note && (
-            <div className="rounded-r-[10px] border-l-3 border-orange bg-warm px-4 py-3.5 text-[15px]">
+            <div className="rounded-r-[10px] border-l-3 border-orange bg-warm px-4 py-3.5 text-[0.9375rem]">
               <b className="mb-1 block font-display text-sm">{t.teacherNote}</b>
               {note}
             </div>
@@ -287,9 +287,9 @@ export default async function Dashboard({ searchParams }: PageProps<"/[lang]/app
 function Tile({ k, v, s, children }: { k: string; v: string; s?: string; children?: React.ReactNode }) {
   return (
     <div className="grid min-w-0 content-start gap-0.5 rounded-xl border border-line bg-surface px-4 py-4">
-      <span className="text-[13px] text-soft">{k}</span>
+      <span className="text-[0.8125rem] text-soft">{k}</span>
       <span className="font-display text-[clamp(17px,2vw,22px)] font-semibold tabular-nums">{v}</span>
-      {s && <span className="truncate text-[13px] text-soft">{s}</span>}
+      {s && <span className="truncate text-[0.8125rem] text-soft">{s}</span>}
       {children}
     </div>
   );
@@ -312,7 +312,7 @@ function WeekChart({ days, limit, t }: { days: { key: string; label: string; min
       <div className="mt-1.5 grid grid-cols-7 gap-2.5 text-center text-xs text-soft">
         {days.map((d) => <span key={d.key}>{d.label}</span>)}
       </div>
-      <div className="mt-3 flex gap-4 text-[13px] text-soft">
+      <div className="mt-3 flex gap-4 text-[0.8125rem] text-soft">
         <span><i className="mr-1.5 inline-block size-3 rounded bg-brand align-[-1px]" />{t.within}</span>
         <span><i className="mr-1.5 inline-block size-3 rounded bg-sun align-[-1px]" />{t.over}</span>
       </div>
@@ -325,10 +325,10 @@ function RecentSessions({ sessions, t, l }: { sessions: Awaited<ReturnType<typeo
   return (
     <div className="grid">
       {sessions.map((s) => (
-        <div key={s.id} className="grid grid-cols-[1fr_auto_auto] items-center gap-3 border-t border-line py-2.5 text-[15px] tabular-nums first:border-t-0">
+        <div key={s.id} className="grid grid-cols-[1fr_auto_auto] items-center gap-3 border-t border-line py-2.5 text-[0.9375rem] tabular-nums first:border-t-0">
           <div className="min-w-0">
             {t.session(s.session_no, s.topic)}
-            <small className="block text-[13px] text-soft">{fmtDate(s.starts_at, l)}</small>
+            <small className="block text-[0.8125rem] text-soft">{fmtDate(s.starts_at, l)}</small>
           </div>
           {s.leave ? <span className="pill-wait">{t.leave}</span> : s.attendance ? (s.attendance.present ? <span className="pill-ok">{t.present}</span> : <span className="pill-miss">{t.absent}</span>) : <span className="pill-wait">{t.waiting}</span>}
           <span className="min-w-8 text-right font-display font-semibold">{s.attendance?.focus_score ?? "–"}</span>
@@ -366,8 +366,8 @@ async function EnrollPanel({ child, l }: { child: Child; l: Locale }) {
           <form key={c.id} action={enroll} className="grid gap-2 rounded-xl border border-line p-4">
             <input type="hidden" name="child_id" value={child.id} />
             <input type="hidden" name="class_id" value={c.id} />
-            <b className="font-display text-[17px]">{c.title}</b>
-            <span className="text-[15px] text-soft">
+            <b className="font-display text-[1.0625rem]">{c.title}</b>
+            <span className="text-[0.9375rem] text-soft">
               {t.count(c.course.sessions)} · {c.room} · {t.starts} {c.first[0] ? `${fmtDate(c.first[0].starts_at, l)} ${fmtTime(c.first[0].starts_at, l)}` : t.soon}
             </span>
             <span className="font-display text-2xl font-semibold tabular-nums">{t.baht(fmtBaht(c.course.price))}</span>

@@ -99,7 +99,7 @@ export default async function TeacherHome() {
                   <span className="text-sm font-medium text-orange">{c.course?.name}</span>
                   <h3 className="text-lg font-semibold">{c.title}</h3>
                   <p className="hint">{AGE_GROUP_LABEL[l][c.age_group]}{c.room ? ` · ${c.room}` : ""}</p>
-                  <p className="mt-2 text-[15px]">{t.stats(seats, done, c.class_sessions.length)}</p>
+                  <p className="mt-2 text-[0.9375rem]">{t.stats(seats, done, c.class_sessions.length)}</p>
                 </article>
               );
             })}

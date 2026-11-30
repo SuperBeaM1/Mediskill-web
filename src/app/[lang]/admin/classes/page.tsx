@@ -99,7 +99,7 @@ export default async function ClassesPage() {
                 </div>
                 <span className="hint">{t.paid(active, seats - active)}</span>
               </div>
-              <p className="border-t border-dashed border-line pt-3 text-[15px]">
+              <p className="border-t border-dashed border-line pt-3 text-[0.9375rem]">
                 <span className="text-soft">{t.done(done, sessions.length || c.course?.sessions || 0)}</span>
                 <br />
                 {next ? (

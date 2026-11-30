@@ -135,7 +135,7 @@ export default async function MissionsPage({ searchParams }: PageProps<"/[lang]/
                 </div>
                 <div>
                   <h3 className="text-lg font-semibold">{m.title}</h3>
-                  <p className="text-[15px] text-soft">{m.detail}</p>
+                  <p className="text-[0.9375rem] text-soft">{m.detail}</p>
                 </div>
                 <div className="mt-auto">
                   {m.kind === "offscreen" ? (

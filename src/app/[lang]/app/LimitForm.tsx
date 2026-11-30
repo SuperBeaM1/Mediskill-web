@@ -27,7 +27,7 @@ export function LimitForm({
   return (
     <form action={action} className="grid gap-3">
       <input type="hidden" name="child_id" value={childId} />
-      <label htmlFor="minutes" className="text-[15px] font-medium">{t.label}</label>
+      <label htmlFor="minutes" className="text-[0.9375rem] font-medium">{t.label}</label>
       <div className="flex items-center gap-3">
         <input id="minutes" name="minutes" type="range" min={10} max={30} step={5} value={v} onChange={(e) => setV(Number(e.target.value))} className="min-h-8 flex-1 accent-brand" />
         <output htmlFor="minutes" className="min-w-[72px] text-right font-display font-semibold tabular-nums">{t.min(v)}</output>

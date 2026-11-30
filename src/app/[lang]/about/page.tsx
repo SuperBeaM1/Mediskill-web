@@ -141,7 +141,7 @@ export default async function AboutPage() {
             <article key={title} className="panel">
               <span className="h-1 w-10 rounded-full bg-orange" aria-hidden="true" />
               <h2 className="text-xl font-semibold">{title}</h2>
-              <p className="text-[15px] text-soft">{d}</p>
+              <p className="text-[0.9375rem] text-soft">{d}</p>
             </article>
           ))}
         </section>
@@ -161,7 +161,7 @@ export default async function AboutPage() {
             <div className="grid content-center gap-3 p-6 md:p-8">
               <span className="pill-ok w-fit">{t.directorRole}</span>
               <h3 className="text-[clamp(22px,2.6vw,28px)] font-semibold">{t.director}</h3>
-              <p className="text-[15px] text-soft">{t.directorText}</p>
+              <p className="text-[0.9375rem] text-soft">{t.directorText}</p>
             </div>
           </article>
         </section>
@@ -172,7 +172,7 @@ export default async function AboutPage() {
             {t.team.map(([title, d]) => (
               <article key={title} className="panel">
                 <h3 className="text-lg font-semibold">{title}</h3>
-                <p className="text-[15px] text-soft">{d}</p>
+                <p className="text-[0.9375rem] text-soft">{d}</p>
               </article>
             ))}
           </div>
@@ -185,7 +185,7 @@ export default async function AboutPage() {
               <article key={lvl} className="panel">
                 <span className="pill-ok w-fit">{lvl}</span>
                 <h3 className="text-lg font-semibold">{who}</h3>
-                <p className="text-[15px] text-soft">{what}</p>
+                <p className="text-[0.9375rem] text-soft">{what}</p>
               </article>
             ))}
           </div>
@@ -196,7 +196,7 @@ export default async function AboutPage() {
             <div>
               <span className="eyebrow">{t.contact}</span>
               <h2 className="mt-3.5 text-[clamp(22px,2.6vw,28px)] font-semibold">{t.contactTitle}</h2>
-              <p className="mt-2 text-[15px] text-soft">{t.contactText}</p>
+              <p className="mt-2 text-[0.9375rem] text-soft">{t.contactText}</p>
             </div>
             <div className="flex flex-wrap gap-3">
               <Link href="/trial" className="btn-primary">{t.trial}</Link>

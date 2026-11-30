@@ -116,7 +116,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/[lang]/
                 </div>
                 <span className="font-display text-2xl font-bold tabular-nums">{fmtBaht(p.amount)} ฿</span>
               </div>
-              <dl className="grid grid-cols-[110px_1fr] gap-x-3 gap-y-1 text-[15px]">
+              <dl className="grid grid-cols-[110px_1fr] gap-x-3 gap-y-1 text-[0.9375rem]">
                 <dt className="text-soft">{t.item}</dt>
                 <dd className="min-w-0">{p.description}</dd>
                 <dt className="text-soft">{t.created}</dt>

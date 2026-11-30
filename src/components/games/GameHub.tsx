@@ -101,8 +101,8 @@ export function GameHub({ onSave, locked }: Props) {
             }}
             className={`min-w-[180px] cursor-pointer rounded-xl border p-4 text-left transition lg:min-w-0 ${g.id === id ? "border-brand bg-brand-tint" : "border-line bg-surface hover:border-brand"}`}
           >
-            <b className="block font-display text-[17px] font-semibold">{g.name}</b>
-            <span className="text-[13px] text-soft">{t.games[g.id].skill} · {g.age} {t.years}</span>
+            <b className="block font-display text-[1.0625rem] font-semibold">{g.name}</b>
+            <span className="text-[0.8125rem] text-soft">{t.games[g.id].skill} · {g.age} {t.years}</span>
           </button>
         ))}
       </div>

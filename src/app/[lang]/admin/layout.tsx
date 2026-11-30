@@ -32,7 +32,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[lang]/adm
                   <span className="text-brand">Medit</span>
                   <span className="text-[#F5A800]">Skill</span>
                 </span>
-                <span className="mt-1 block text-[11px] font-semibold tracking-wide text-orange">ADMIN</span>
+                <span className="mt-1 block text-[0.6875rem] font-semibold tracking-wide text-orange">ADMIN</span>
               </span>
             </Link>
             <div className="flex items-center gap-2 lg:hidden">

@@ -120,14 +120,14 @@ export default async function BillingPage() {
               <div className="flex flex-wrap items-baseline justify-between gap-3">
                 <div className="min-w-0">
                   <b className="font-display">{p.description}</b>
-                  <small className="block text-[13px] text-soft">{p.due_date ? t.dueOn(fmtLongDate(p.due_date, l)) : ""}</small>
+                  <small className="block text-[0.8125rem] text-soft">{p.due_date ? t.dueOn(fmtLongDate(p.due_date, l)) : ""}</small>
                 </div>
-                <span className="font-display text-[28px] font-bold tabular-nums">{t.baht(fmtBaht(p.amount))}</span>
+                <span className="font-display text-[1.75rem] font-bold tabular-nums">{t.baht(fmtBaht(p.amount))}</span>
               </div>
               {p.status === "rejected" && <p className="rounded-[10px] bg-coral-tint px-3 py-2 text-sm text-err">{t.rejected}</p>}
               <div className="grid items-center gap-4 sm:grid-cols-[220px_1fr]">
                 {promptpay && <PromptPayQR amount={p.amount} />}
-                <ol className={`grid list-decimal gap-1 pl-5 text-[15px] ${promptpay ? "" : "sm:col-span-2"}`}>
+                <ol className={`grid list-decimal gap-1 pl-5 text-[0.9375rem] ${promptpay ? "" : "sm:col-span-2"}`}>
                   <li>
                     {promptpay ? t.scan : t.counter}
                     {promptpay && <b className="tabular-nums">{promptpay}</b>}{t.account}
@@ -146,10 +146,10 @@ export default async function BillingPage() {
           {enrollments.length === 0 && <p className="text-soft">{t.noEnroll}</p>}
           <div className="grid">
             {enrollments.map((e) => (
-              <div key={e.id} className="flex items-center justify-between gap-3 border-t border-line py-2.5 text-[15px] first:border-t-0">
+              <div key={e.id} className="flex items-center justify-between gap-3 border-t border-line py-2.5 text-[0.9375rem] first:border-t-0">
                 <div className="min-w-0">
                   {e.child.nickname} · {e.class.course.name}
-                  <small className="block text-[13px] text-soft">{e.class.title}</small>
+                  <small className="block text-[0.8125rem] text-soft">{e.class.title}</small>
                 </div>
                 <span className={e.status === "active" ? "pill-ok" : "pill-wait"}>{t.enr[e.status] ?? t.enr.cancelled}</span>
               </div>
@@ -164,9 +164,9 @@ export default async function BillingPage() {
           <p className="text-soft">{t.none}</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[520px] border-collapse text-[15px] tabular-nums">
+            <table className="w-full min-w-[520px] border-collapse text-[0.9375rem] tabular-nums">
               <thead>
-                <tr className="border-b border-line text-left text-[13px] text-soft">
+                <tr className="border-b border-line text-left text-[0.8125rem] text-soft">
                   <th className="px-2.5 py-2 font-medium">{t.cols[0]}</th>
                   <th className="px-2.5 py-2 font-medium">{t.cols[1]}</th>
                   <th className="px-2.5 py-2 text-right font-medium">{t.cols[2]}</th>

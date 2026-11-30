@@ -158,7 +158,7 @@ export default async function RevenuePage({ searchParams }: PageProps<"/[lang]/a
             <ul className="grid gap-2.5">
               {items.map(([d, { sum, n }]) => (
                 <li key={d} className="grid gap-1">
-                  <div className="flex items-baseline justify-between gap-3 text-[15px]">
+                  <div className="flex items-baseline justify-between gap-3 text-[0.9375rem]">
                     <span className="min-w-0 truncate">{d} <span className="text-soft">({n})</span></span>
                     <b className="tabular-nums">{fmtBaht(sum)} ฿</b>
                   </div>
@@ -178,7 +178,7 @@ export default async function RevenuePage({ searchParams }: PageProps<"/[lang]/a
           <p className="hint">{t.none}</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[520px] text-left text-[15px]">
+            <table className="w-full min-w-[520px] text-left text-[0.9375rem]">
               <thead className="border-b border-line text-sm text-soft">
                 <tr>
                   <th className="py-2 font-medium">{t.cols[0]}</th>

@@ -203,8 +203,8 @@ export default async function Home() {
         <div className="grid grid-cols-1 overflow-hidden rounded-xl border border-line bg-surface sm:grid-cols-3" aria-label={t.trustLabel}>
           {t.trust.map(([title, s], i) => (
             <div key={title} className={`grid min-w-0 gap-0.5 px-5 py-4 ${i > 0 ? "border-t border-line sm:border-t-0 sm:border-l" : ""}`}>
-              <b className="font-display text-[15px] font-semibold">{title}</b>
-              <span className="text-[13px] text-soft">{s}</span>
+              <b className="font-display text-[0.9375rem] font-semibold">{title}</b>
+              <span className="text-[0.8125rem] text-soft">{s}</span>
             </div>
           ))}
         </div>
@@ -221,8 +221,8 @@ export default async function Home() {
                 <li key={title} className="flex gap-3.5">
                   <span className="mt-2 size-2.5 shrink-0 rounded-full bg-orange" aria-hidden="true" />
                   <div>
-                    <b className="font-display text-[17px] font-semibold">{title}</b>
-                    <p className="text-[15px] text-soft">{d}</p>
+                    <b className="font-display text-[1.0625rem] font-semibold">{title}</b>
+                    <p className="text-[0.9375rem] text-soft">{d}</p>
                   </div>
                 </li>
               ))}
@@ -236,7 +236,7 @@ export default async function Home() {
             {t.pillars.map(([letter, title, k, a]) => (
               <article key={title} className="flex min-w-0 flex-col gap-2.5 rounded-xl border border-line bg-surface p-5">
                 <div className="grid size-11 place-items-center rounded-[10px] bg-brand-tint font-display text-xl font-semibold text-brand">{letter}</div>
-                <h3 className="text-[19px] font-semibold">{title}</h3>
+                <h3 className="text-[1.1875rem] font-semibold">{title}</h3>
                 <p className="text-sm text-soft">{k}</p>
                 <p className="mt-auto border-t border-dashed border-line pt-2.5 text-sm">{a}</p>
               </article>
@@ -250,10 +250,10 @@ export default async function Home() {
             {t.ages.map(([title, y, d]) => (
               <article key={title} className="min-w-0 rounded-xl border border-line bg-surface p-5">
                 <div className="flex items-baseline justify-between gap-2">
-                  <h3 className="text-[22px] font-semibold">{title}</h3>
-                  <span className="font-display text-[15px] text-soft">{y}</span>
+                  <h3 className="text-[1.375rem] font-semibold">{title}</h3>
+                  <span className="font-display text-[0.9375rem] text-soft">{y}</span>
                 </div>
-                <p className="mt-3 text-[15px]">{d}</p>
+                <p className="mt-3 text-[0.9375rem]">{d}</p>
               </article>
             ))}
           </div>
@@ -276,11 +276,11 @@ export default async function Home() {
             {PLANS.map(([lvl, name, price, hrs, hot], i) => (
               <article key={name} className={`flex min-w-0 flex-col gap-3 rounded-xl bg-surface p-6 ${hot ? "border-2 border-brand shadow-lg shadow-ink/5" : "border border-line"}`}>
                 <span className="font-display text-sm font-medium text-brand">{hot ? `${lvl} · ${t.popular}` : lvl}</span>
-                <h3 className="text-[21px] font-semibold">{name}</h3>
-                <p className="font-display text-[34px] font-semibold tabular-nums">
-                  {price} <small className="font-sans text-[15px] font-normal text-soft">{t.baht} / {t.hours(hrs)}</small>
+                <h3 className="text-[1.3125rem] font-semibold">{name}</h3>
+                <p className="font-display text-[2.125rem] font-semibold tabular-nums">
+                  {price} <small className="font-sans text-[0.9375rem] font-normal text-soft">{t.baht} / {t.hours(hrs)}</small>
                 </p>
-                <ul className="list-disc pl-5 text-[15px] text-soft">
+                <ul className="list-disc pl-5 text-[0.9375rem] text-soft">
                   {t.plans[i].map((item) => <li key={item}>{item}</li>)}
                 </ul>
                 <Link href="/register" className={`${hot ? "btn-primary" : "btn-ghost"} mt-auto`}>{t.signUp(lvl)}</Link>
@@ -290,11 +290,11 @@ export default async function Home() {
           <div className="mt-4 grid gap-3 rounded-xl border border-line bg-surface p-5 sm:grid-cols-[1fr_auto] sm:items-center">
             <div>
               <b className="font-display text-lg">{t.bundle}</b>
-              <p className="text-[15px] text-soft">{t.bundleText}</p>
+              <p className="text-[0.9375rem] text-soft">{t.bundleText}</p>
             </div>
             <Link href="/register" className="btn-primary">{t.bundleCta}</Link>
           </div>
-          <p className="mt-3.5 text-[13px] text-soft">{t.footnote}</p>
+          <p className="mt-3.5 text-[0.8125rem] text-soft">{t.footnote}</p>
         </section>
       </main>
       <SiteFooter />

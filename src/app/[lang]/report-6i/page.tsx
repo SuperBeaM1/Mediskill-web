@@ -172,7 +172,7 @@ export default async function ReportPage() {
                 <article key={k} className="panel">
                   <div className="flex items-center gap-3">
                     <span className="grid size-12 place-items-center rounded-[10px] bg-brand-tint font-display text-lg font-semibold text-brand">{k}</span>
-                    <h3 className="text-[17px] font-semibold">{mean}</h3>
+                    <h3 className="text-[1.0625rem] font-semibold">{mean}</h3>
                   </div>
                   <p className="mt-auto border-t border-dashed border-line pt-3 text-sm text-soft">
                     <b className="font-medium text-ink">{t.from}</b> {src}
@@ -189,7 +189,7 @@ export default async function ReportPage() {
             {t.sources.map(([who, what]) => (
               <article key={who} className="panel">
                 <h3 className="text-lg font-semibold">{who}</h3>
-                <p className="text-[15px] text-soft">{what}</p>
+                <p className="text-[0.9375rem] text-soft">{what}</p>
               </article>
             ))}
           </div>
@@ -202,7 +202,7 @@ export default async function ReportPage() {
               <li key={title} className="panel">
                 <span className="font-display text-sm font-medium text-orange">{t.step(i + 1)}</span>
                 <h3 className="text-lg font-semibold">{title}</h3>
-                <p className="text-[15px] text-soft">{d}</p>
+                <p className="text-[0.9375rem] text-soft">{d}</p>
               </li>
             ))}
           </ol>
@@ -212,7 +212,7 @@ export default async function ReportPage() {
           <div className="grid gap-4 rounded-2xl border border-line bg-surface p-6 sm:grid-cols-[1fr_auto] sm:items-center md:p-8">
             <div>
               <h2 className="text-xl font-semibold">{t.whoTitle}</h2>
-              <p className="mt-2 text-[15px] text-soft">{t.whoText}</p>
+              <p className="mt-2 text-[0.9375rem] text-soft">{t.whoText}</p>
             </div>
             <Link href="/register" className="btn-primary">{t.cta}</Link>
           </div>

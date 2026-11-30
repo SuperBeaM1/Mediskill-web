@@ -18,7 +18,7 @@ export function AddLearner({ first = false }: { first?: boolean }) {
   const v = state?.values;
   return (
     <form action={action} noValidate className="grid gap-3.5">
-      {state?.error && <p role="alert" className="rounded-[10px] bg-coral-tint px-4 py-3 text-[15px] text-err">{state.error}</p>}
+      {state?.error && <p role="alert" className="rounded-[10px] bg-coral-tint px-4 py-3 text-[0.9375rem] text-err">{state.error}</p>}
       <div className="grid gap-3.5 sm:grid-cols-2">
         <div className="field">
           <label htmlFor="nickname">{t.nickname}</label>

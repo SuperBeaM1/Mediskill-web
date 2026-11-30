@@ -17,7 +17,7 @@ export function SlipForm({ paymentId }: { paymentId: string }) {
   return (
     <form action={action} className="grid gap-2.5">
       <input type="hidden" name="payment_id" value={paymentId} />
-      <label htmlFor={inputId} className="text-[15px] font-medium">{t.label}</label>
+      <label htmlFor={inputId} className="text-[0.9375rem] font-medium">{t.label}</label>
       <input id={inputId} name="slip" type="file" accept="image/jpeg,image/png,image/webp" required className="max-w-full text-sm text-soft file:mr-3 file:min-h-10 file:cursor-pointer file:rounded-lg file:border file:border-line file:bg-surface file:px-3 file:text-ink" />
       <span className="hint">{t.hint}</span>
       {state?.error && <p role="alert" className="text-sm text-err">{state.error}</p>}

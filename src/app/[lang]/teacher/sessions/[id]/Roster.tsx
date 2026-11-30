@@ -49,7 +49,7 @@ export function Roster({ sessionId, rows }: { sessionId: string; rows: RosterRow
     <form action={action} className="grid gap-4">
       <input type="hidden" name="session_id" value={sessionId} />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[15px]">{t.count(<b className="tabular-nums">{presentCount}</b>, rows.length)}</p>
+        <p className="text-[0.9375rem]">{t.count(<b className="tabular-nums">{presentCount}</b>, rows.length)}</p>
         <button type="button" onClick={markAll} className="btn-ghost min-h-10 text-sm">{t.all}</button>
       </div>
 

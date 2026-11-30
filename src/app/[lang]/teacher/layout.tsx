@@ -30,7 +30,7 @@ export default async function TeacherLayout({ children }: LayoutProps<"/[lang]/t
                 <span className="text-brand">Medit</span>
                 <span className="text-[#F5A800]">Skill</span>
               </span>
-              <span className="mt-1 block text-[11px] font-semibold tracking-wide text-orange">TEACHER</span>
+              <span className="mt-1 block text-[0.6875rem] font-semibold tracking-wide text-orange">TEACHER</span>
             </span>
           </Link>
           <nav aria-label={t.nav} className="ml-auto flex items-center gap-2">

@@ -23,7 +23,7 @@ export async function Logo({ href = "/" }: { href?: string }) {
   return (
     <Link href={href} aria-label={HOME[await getLocale()]} className="flex items-center gap-2.5 no-underline">
       <Sphere className="size-9" id="logo-sphere" />
-      <span className="font-display text-[22px] font-semibold leading-none tracking-tight">
+      <span className="font-display text-[1.375rem] font-semibold leading-none tracking-tight">
         <span className="text-brand">Medit</span>
         <span className="text-[#F5A800]">Skill</span>
       </span>

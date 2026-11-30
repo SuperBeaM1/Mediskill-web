@@ -163,7 +163,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
   return (
     <section aria-labelledby={id} className="grid gap-3 border-t border-line py-8">
       <h2 id={id} className="text-xl font-semibold">{title}</h2>
-      <div className="grid gap-3 text-[16px] leading-relaxed text-soft">{children}</div>
+      <div className="grid gap-3 text-[1rem] leading-relaxed text-soft">{children}</div>
     </section>
   );
 }

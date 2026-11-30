@@ -76,7 +76,7 @@ export function TrialForm({ slots }: { slots: OpenSlot[] }) {
 
   return (
     <form action={action} noValidate className="grid gap-5">
-      {state?.error && <p role="alert" className="rounded-[10px] bg-coral-tint px-4 py-3 text-[15px] text-err">{state.error}</p>}
+      {state?.error && <p role="alert" className="rounded-[10px] bg-coral-tint px-4 py-3 text-[0.9375rem] text-err">{state.error}</p>}
 
       <fieldset className="panel">
         <legend className="sr-only">{t.pickLegend}</legend>
@@ -85,7 +85,7 @@ export function TrialForm({ slots }: { slots: OpenSlot[] }) {
         <div className="grid gap-4">
           {days.map((d) => (
             <div key={d} className="grid gap-2">
-              <b className="font-display text-[15px]">{d}</b>
+              <b className="font-display text-[0.9375rem]">{d}</b>
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {slots.filter((s) => s.dateLabel === d).map((s) => {
                   const full = s.seats <= 0;

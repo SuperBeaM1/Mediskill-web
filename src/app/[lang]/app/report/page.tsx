@@ -91,7 +91,7 @@ export default async function ReportPage({ searchParams }: PageProps<"/[lang]/ap
         <section className="panel" aria-labelledby="h-radar">
           <h2 id="h-radar" className="text-lg font-semibold">{t.radar}</h2>
           <SixIRadar now={SIX_KEYS.map((k) => cur.scores[k])} prev={SIX_KEYS.map((k) => prev.scores[k])} label={t.radarLabel(current.nickname)} />
-          <div className="flex justify-center gap-5 text-[13px] text-soft">
+          <div className="flex justify-center gap-5 text-[0.8125rem] text-soft">
             <span><i className="mr-1.5 inline-block h-0.5 w-5 bg-brand align-middle" />{t.thisMonth}</span>
             <span><i className="mr-1.5 inline-block h-0.5 w-5 border-t-2 border-dashed border-soft align-middle" />{t.lastMonth}</span>
           </div>
@@ -126,7 +126,7 @@ export default async function ReportPage({ searchParams }: PageProps<"/[lang]/ap
       <section className="panel" aria-labelledby="h-trend">
         <h2 id="h-trend" className="text-lg font-semibold">{t.trend}</h2>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[560px] text-center text-[15px] tabular-nums">
+          <table className="w-full min-w-[560px] text-center text-[0.9375rem] tabular-nums">
             <thead className="border-b border-line text-sm text-soft">
               <tr>
                 <th className="py-2 text-left font-medium">{t.area}</th>

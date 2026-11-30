@@ -53,7 +53,7 @@ export function ClassForm({ courses, today }: { courses: Course[]; today: string
 
   return (
     <form action={action} noValidate className="grid gap-5">
-      {state?.error && <p role="alert" className="rounded-[10px] bg-coral-tint px-4 py-3 text-[15px] text-err">{state.error}</p>}
+      {state?.error && <p role="alert" className="rounded-[10px] bg-coral-tint px-4 py-3 text-[0.9375rem] text-err">{state.error}</p>}
 
       <section className="panel">
         <h2 className="text-lg font-semibold">{t.info}</h2>
@@ -114,7 +114,7 @@ export function ClassForm({ courses, today }: { courses: Course[]; today: string
           </div>
         </div>
         <fieldset className="grid gap-2">
-          <legend className="mb-2 text-[15px] font-medium">{t.days}</legend>
+          <legend className="mb-2 text-[0.9375rem] font-medium">{t.days}</legend>
           <div className="flex flex-wrap gap-2">
             {DOW[l].map((d, i) => {
               const on = days.includes(i);
@@ -128,7 +128,7 @@ export function ClassForm({ courses, today }: { courses: Course[]; today: string
           </div>
           <Err msg={f.days} />
         </fieldset>
-        <p className="rounded-[10px] bg-brand-tint px-4 py-3 text-[15px] text-brand" aria-live="polite">
+        <p className="rounded-[10px] bg-brand-tint px-4 py-3 text-[0.9375rem] text-brand" aria-live="polite">
           {t.summary(course?.sessions ?? 0)} {days.length ? t.weeks(days.length, weeks) : t.pickDays}
         </p>
       </section>

@@ -22,7 +22,7 @@ export function LoginForm() {
   return (
     <form action={action} noValidate className="mt-6 grid gap-4">
       {state?.error && (
-        <p role="alert" className="rounded-[10px] bg-coral-tint px-4 py-3 text-[15px] text-err">
+        <p role="alert" className="rounded-[10px] bg-coral-tint px-4 py-3 text-[0.9375rem] text-err">
           {state.error}
         </p>
       )}

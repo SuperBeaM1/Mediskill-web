@@ -43,6 +43,9 @@
   --font-display: var(--font-heading), var(--font-body), system-ui, sans-serif;
 }
 
+/* Base text size for the whole site (100% = 16px). Every size is in rem, so this one value scales them all. */
+html { font-size: 112.5%; }
+
 body {
   background: var(--bg);
   color: var(--ink);
@@ -74,7 +77,7 @@ h1, h2, h3 {
 }
 @utility panel { @apply grid min-w-0 content-start gap-4 rounded-xl border border-line bg-surface p-5 sm:p-6; }
 @utility eyebrow {
-  @apply inline-flex items-center gap-2.5 text-[13px] font-semibold tracking-wide text-brand before:h-0.5 before:w-6 before:bg-orange before:content-[''];
+  @apply inline-flex items-center gap-2.5 text-[0.8125rem] font-semibold tracking-wide text-brand before:h-0.5 before:w-6 before:bg-orange before:content-[''];
 }
 @utility input {
   @apply min-h-12 w-full rounded-[10px] border border-line bg-surface px-3.5 text-base text-ink outline-none transition focus:border-brand focus:ring-4 focus:ring-brand-tint;
@@ -82,9 +85,9 @@ h1, h2, h3 {
 @utility pill-ok { @apply rounded-full bg-brand-tint px-2.5 py-0.5 text-xs whitespace-nowrap text-brand; }
 @utility pill-miss { @apply rounded-full bg-coral-tint px-2.5 py-0.5 text-xs whitespace-nowrap text-coral; }
 @utility pill-wait { @apply rounded-full bg-sun-tint px-2.5 py-0.5 text-xs whitespace-nowrap text-sun; }
-@utility hint { @apply text-[13px] text-soft; }
+@utility hint { @apply text-[0.8125rem] text-soft; }
 
 @layer components {
   .field { display: grid; gap: 0.375rem; min-width: 0; }
-  .field > label { font-size: 15px; font-weight: 500; }
+  .field > label { font-size: 0.9375rem; font-weight: 500; }
 }

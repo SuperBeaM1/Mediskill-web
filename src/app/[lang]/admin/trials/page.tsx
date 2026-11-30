@@ -122,7 +122,7 @@ function SlotGroup({ title, slots, empty, canDelete = false, t, l }: { title: st
                       <span className="hint block">
                         {t.contact} {b.full_name} · <a href={`tel:${b.phone}`} className="text-brand">{b.phone}</a> · {t.bookedOn(fmtDate(b.created_at, l))}
                       </span>
-                      {b.note && <p className="mt-1 text-[15px]">“{b.note}”</p>}
+                      {b.note && <p className="mt-1 text-[0.9375rem]">“{b.note}”</p>}
                     </div>
                     <form action={setTrialStatus} className="flex gap-2">
                       <input type="hidden" name="booking_id" value={b.id} />

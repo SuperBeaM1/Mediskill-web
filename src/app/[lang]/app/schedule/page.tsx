@@ -148,14 +148,14 @@ export default async function SchedulePage({ searchParams }: PageProps<"/[lang]/
               const key = `${m}-${String(d).padStart(2, "0")}`;
               const isToday = key === today.key;
               return (
-                <div key={key} className={`flex min-h-12 min-w-0 flex-col justify-between gap-1 rounded-lg border p-1 text-[13px] tabular-nums sm:min-h-[60px] sm:p-1.5 ${isToday ? "border-2 border-ink font-semibold" : "border-line"} ${key < today.key ? "text-soft" : ""}`}>
+                <div key={key} className={`flex min-h-12 min-w-0 flex-col justify-between gap-1 rounded-lg border p-1 text-[0.8125rem] tabular-nums sm:min-h-[60px] sm:p-1.5 ${isToday ? "border-2 border-ink font-semibold" : "border-line"} ${key < today.key ? "text-soft" : ""}`}>
                   <span>{d}</span>
                   {byDay.get(key)?.map((s) => <DayTag key={s.id} s={s} now={now} t={t} l={l} />)}
                 </div>
               );
             })}
           </div>
-          <div className="flex flex-wrap gap-4 text-[13px] text-soft">
+          <div className="flex flex-wrap gap-4 text-[0.8125rem] text-soft">
             <span><i className="mr-1.5 inline-block size-3 rounded bg-brand-tint align-[-1px]" />{t.present}</span>
             <span><i className="mr-1.5 inline-block size-3 rounded bg-coral-tint align-[-1px]" />{t.absent}</span>
             <span><i className="mr-1.5 inline-block size-3 rounded bg-brand align-[-1px]" />{t.upcoming}</span>
@@ -174,12 +174,12 @@ export default async function SchedulePage({ searchParams }: PageProps<"/[lang]/
               {upcoming.map((s) => {
                 const canChange = new Date(s.starts_at).getTime() - now > 24 * HOUR;
                 return (
-                  <form key={s.id} action={s.leave ? cancelLeave : requestLeave} className="grid grid-cols-[1fr_auto] items-center gap-3 border-t border-line py-2.5 text-[15px] first:border-t-0">
+                  <form key={s.id} action={s.leave ? cancelLeave : requestLeave} className="grid grid-cols-[1fr_auto] items-center gap-3 border-t border-line py-2.5 text-[0.9375rem] first:border-t-0">
                     <input type="hidden" name="session_id" value={s.id} />
                     <input type="hidden" name="child_id" value={current.id} />
                     <div className="min-w-0">
                       {t.session(s.session_no, s.topic)}
-                      <small className="block text-[13px] text-soft">
+                      <small className="block text-[0.8125rem] text-soft">
                         {fmtDate(s.starts_at, l)} · {fmtTime(s.starts_at, l)}–{fmtTime(s.ends_at, l)} {s.leave && <span className="pill-wait ml-1">{t.leaveDone}</span>}
                       </small>
                     </div>
@@ -195,7 +195,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/[lang]/
           </section>
           <section className="panel bg-brand-tint" aria-labelledby="h-mk">
             <h2 id="h-mk" className="text-lg font-semibold">{t.makeup}</h2>
-            <p className="text-[15px] text-soft">{leaves ? t.makeupHave(current.nickname, leaves) : t.makeupHow}</p>
+            <p className="text-[0.9375rem] text-soft">{leaves ? t.makeupHave(current.nickname, leaves) : t.makeupHow}</p>
           </section>
         </div>
       </div>
@@ -213,5 +213,5 @@ function DayTag({ s, now, t, l }: { s: SessionRow; now: number; t: Text; l: Loca
       : new Date(s.starts_at).getTime() > now
         ? ["bg-brand text-brand-ink", fmtTime(s.starts_at, l)]
         : ["bg-mute text-soft", t.waiting];
-  return <span className={`truncate rounded px-1 text-center text-[10px] leading-normal sm:text-[11px] ${cls}`}>{text}</span>;
+  return <span className={`truncate rounded px-1 text-center text-[0.625rem] leading-normal sm:text-[0.6875rem] ${cls}`}>{text}</span>;
 }

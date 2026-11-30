@@ -92,7 +92,7 @@ export default async function GamesPage() {
       <SiteHeader />
       <main className="wrap">
         <PageHero eyebrow={t.eyebrow} title={t.hero} text={t.heroText}>
-          <p className="mt-4 text-[15px]">
+          <p className="mt-4 text-[0.9375rem]">
             {t.keep}{" "}
             <Link href="/app/games" className="font-medium text-brand">{t.keepLink}</Link>
           </p>
@@ -121,7 +121,7 @@ export default async function GamesPage() {
             </div>
             <ul className="grid gap-3">
               {t.rules.map((r) => (
-                <li key={r} className="flex gap-3 text-[15px]">
+                <li key={r} className="flex gap-3 text-[0.9375rem]">
                   <span className="mt-2 size-2 shrink-0 rounded-full bg-orange" aria-hidden="true" />
                   {r}
                 </li>

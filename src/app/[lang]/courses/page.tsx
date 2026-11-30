@@ -194,11 +194,11 @@ export default async function CoursesPage() {
                 <article key={lvl} className="panel">
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="font-display text-sm font-medium text-orange">{lvl}</span>
-                    <span className="font-display text-[15px] text-soft tabular-nums">{hrs}</span>
+                    <span className="font-display text-[0.9375rem] text-soft tabular-nums">{hrs}</span>
                   </div>
-                  <h3 className="text-[22px] font-semibold">{name}</h3>
+                  <h3 className="text-[1.375rem] font-semibold">{name}</h3>
                   <p className="hint">{when}</p>
-                  <p className="text-[15px]">{goal}</p>
+                  <p className="text-[0.9375rem]">{goal}</p>
                   <p className="mt-auto border-t border-dashed border-line pt-3 text-sm text-soft">
                     <b className="font-medium text-ink">{t.measure}</b> {measure}
                   </p>
@@ -221,7 +221,7 @@ export default async function CoursesPage() {
                       <h3 className="text-lg font-semibold">{name}</h3>
                       <span className="text-sm text-soft tabular-nums">{t.minutes(min)}</span>
                     </div>
-                    <p className="mt-1 text-[15px]">{what}</p>
+                    <p className="mt-1 text-[0.9375rem]">{what}</p>
                     <span className="pill-ok mt-2 inline-block">{pillar}</span>
                   </div>
                 </li>
@@ -237,7 +237,7 @@ export default async function CoursesPage() {
               <article key={where} className="panel">
                 <h3 className="text-xl font-semibold">{where}</h3>
                 <span className="pill-wait w-fit">{when}</span>
-                <ul className="list-disc pl-5 text-[15px] text-soft">
+                <ul className="list-disc pl-5 text-[0.9375rem] text-soft">
                   {items.map((x) => <li key={x}>{x}</li>)}
                 </ul>
               </article>
@@ -249,7 +249,7 @@ export default async function CoursesPage() {
         <section className="py-10">
           <SectionHead title={t.l1Title} text={t.l1Text} />
           <div className="overflow-x-auto rounded-xl border border-line bg-surface">
-            <table className="w-full min-w-[560px] text-left text-[15px]">
+            <table className="w-full min-w-[560px] text-left text-[0.9375rem]">
               <thead className="border-b border-line text-sm text-soft">
                 <tr>
                   {t.cols.map((c) => <th key={c} className="px-4 py-3 font-medium">{c}</th>)}

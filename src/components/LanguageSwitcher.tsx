@@ -22,7 +22,7 @@ export function LanguageSwitcher({ className = "" }: { className?: string }) {
   }
 
   return (
-    <div role="group" aria-label={LABEL[current]} className={`flex shrink-0 rounded-[10px] border border-line bg-surface p-0.5 text-[13px] ${className}`}>
+    <div role="group" aria-label={LABEL[current]} className={`flex shrink-0 rounded-[10px] border border-line bg-surface p-0.5 text-[0.8125rem] ${className}`}>
       {LOCALES.map((l) => (
         <button
           key={l}

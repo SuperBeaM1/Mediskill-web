@@ -97,7 +97,7 @@ export default async function AppGamesPage({ searchParams }: PageProps<"/[lang]/
           <p className="hint">{t.empty}</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[520px] text-left text-[15px] tabular-nums">
+            <table className="w-full min-w-[520px] text-left text-[0.9375rem] tabular-nums">
               <thead className="border-b border-line text-sm text-soft">
                 <tr>
                   {t.cols.map((c, i) => (
