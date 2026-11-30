@@ -55,16 +55,16 @@ export default function AboutPage() {
           <SectionHead title="ครูผู้สอนและที่ปรึกษา" text="ดูแลการสอนและมาตรฐานหลักสูตร PAC'C ทุกเลเวล" />
           <article className="grid overflow-hidden rounded-2xl border border-line bg-surface sm:grid-cols-[240px_1fr]">
             <Image
-              src="/team/athiwat.png"
+              src="/team/athiwat.webp"
               alt="ดร.อธิวัฒน์ ธนพัฒน์ธัญโชติ"
-              width={480}
-              height={640}
+              width={1199}
+              height={1312}
               sizes="(min-width: 640px) 240px, 100vw"
-              className="aspect-[3/4] h-full w-full object-cover object-top max-sm:max-h-[360px]"
+              className="aspect-[3/4] h-full w-full object-cover object-[62%_top] max-sm:max-h-[360px]"
               priority
             />
             <div className="grid content-center gap-3 p-6 md:p-8">
-              <span className="pill-ok w-fit">ครูผู้สอน · ที่ปรึกษาหลักสูตร</span>
+              <span className="pill-ok w-fit">ผู้อำนวยการ · ผู้สอน</span>
               <h3 className="text-[clamp(22px,2.6vw,28px)] font-semibold">ดร.อธิวัฒน์ ธนพัฒน์ธัญโชติ</h3>
               <p className="text-[15px] text-soft">
                 สอนและดูแลหลักสูตรสมาธิ PAC&apos;C ทั้ง 3 เลเวล ทั้งที่ศูนย์และออนไลน์ ร่วมกำหนดเกณฑ์วัดผล 6-I
