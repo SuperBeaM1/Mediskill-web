@@ -2,7 +2,9 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Logo } from "@/components/Logo";
 import { getLocale } from "@/lib/locale";
 import { signOut } from "../(auth)/actions";
+import { Suspense } from "react";
 import { AppNav } from "./AppNav";
+import { StaffLink } from "./StaffLink";
 
 const OUT = { th: "ออกจากระบบ", en: "Log out", zh: "退出登录" };
 
@@ -15,6 +17,9 @@ export default async function AppLayout({ children }: LayoutProps<"/[lang]/app">
           <Logo href="/app" />
           <div className="ml-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
             <AppNav />
+            <Suspense fallback={null}>
+              <StaffLink />
+            </Suspense>
             <LanguageSwitcher />
             <form action={signOut}>
               <button type="submit" className="btn-ghost min-h-10 px-3.5 text-sm">{OUT[l]}</button>
