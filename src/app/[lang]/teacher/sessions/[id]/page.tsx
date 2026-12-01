@@ -14,6 +14,9 @@ const T = dict({
   zh: { title: "点名", back: "← 授课表", session: (n: number, topic: string) => `第 ${n} 节 · ${topic}`, empty: "此班级还没有学员报名" },
 });
 
+// Per-user data read at request time (login, role, Bangkok clock), so navigation waits for it.
+export const instant = false;
+
 export async function generateMetadata(): Promise<Metadata> {
   return { title: T[await getLocale()].title };
 }

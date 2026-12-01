@@ -54,6 +54,9 @@ const T = dict({
   },
 });
 
+// Per-user data read at request time (login, role, Bangkok clock), so navigation waits for it.
+export const instant = false;
+
 export async function generateMetadata(): Promise<Metadata> {
   return { title: T[await getLocale()].title };
 }

@@ -44,6 +44,9 @@ type Text = (typeof T)["th"];
 
 type Row = { id: string; full_name: string; phone: string | null; role: string; created_at: string; classes: { title: string }[] };
 
+// Per-user data read at request time (login, role, Bangkok clock), so navigation waits for it.
+export const instant = false;
+
 export async function generateMetadata(): Promise<Metadata> {
   return { title: T[await getLocale()].title };
 }

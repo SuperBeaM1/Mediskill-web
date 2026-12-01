@@ -52,6 +52,9 @@ const T = dict({
 });
 type Text = (typeof T)["th"];
 
+// Per-user data read at request time (login, role, Bangkok clock), so navigation waits for it.
+export const instant = false;
+
 export default async function TeacherHome() {
   const l = await getLocale();
   const t = T[l];

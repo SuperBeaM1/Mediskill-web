@@ -12,6 +12,9 @@ const T = dict({
   zh: { title: "创建班级", sub: "设置一次，系统会自动生成整个课程的所有课时（泰国时间）" },
 });
 
+// Per-user data read at request time (login, role, Bangkok clock), so navigation waits for it.
+export const instant = false;
+
 export async function generateMetadata(): Promise<Metadata> {
   return { title: T[await getLocale()].title };
 }

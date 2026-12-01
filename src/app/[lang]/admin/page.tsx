@@ -36,6 +36,9 @@ const T = dict({
   },
 });
 
+// Per-user data read at request time (login, role, Bangkok clock), so navigation waits for it.
+export const instant = false;
+
 export default async function AdminHome() {
   const l = await getLocale();
   const t = T[l];
