@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { nowMs } from "@/lib/format";
 import { dict } from "@/lib/i18n";
 import { BreathCircle } from "@/components/BreathCircle";
+import { type CardId, GameCards } from "./BrainGym";
 import { useLocale } from "../LocaleProvider";
 import { GameGuide } from "./GameGuide";
 import { GoNoGo } from "./GoNoGo";
@@ -21,6 +22,10 @@ const GAMES = [
 ] as const;
 
 type Id = (typeof GAMES)[number]["id"];
+
+/** Card ids (shared with the public /games page) → games playable here. */
+const FROM_CARD: Partial<Record<CardId, Id>> = { memory: "memory", gonogo: "gonogo", stroop: "stroop", breathing: "breath", pattern: "pattern" };
+const TO_CARD = Object.fromEntries(Object.entries(FROM_CARD).map(([c, i]) => [i, c])) as Record<Id, CardId>;
 type Info = { skill: string; how: string };
 
 const T = dict({
@@ -86,6 +91,7 @@ export function GameHub({ onSave, locked }: Props) {
   const [id, setId] = useState<Id>("memory");
   const [status, setStatus] = useState<string | null>(null);
   const game = GAMES.find((g) => g.id === id)!;
+  const panel = useRef<HTMLElement>(null);
 
   function report(run: GameRun) {
     if (!onSave) return;
@@ -94,27 +100,23 @@ export function GameHub({ onSave, locked }: Props) {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
-      <div role="tablist" aria-label={t.pick} className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
-        {GAMES.map((g) => (
-          <button
-            key={g.id}
-            role="tab"
-            aria-selected={g.id === id}
-            onClick={() => {
-              setId(g.id);
-              setStatus(null);
-            }}
-            className={`min-w-[180px] cursor-pointer rounded-xl border p-4 text-left transition lg:min-w-0 ${g.id === id ? "border-brand bg-brand-tint" : "border-line bg-surface hover:border-brand"}`}
-          >
-            <b className="block font-display text-[1.0625rem] font-semibold">{g.name}</b>
-            <span className="text-[0.8125rem] text-soft">{t.games[g.id].skill} · {g.age} {t.years}</span>
-          </button>
-        ))}
-      </div>
-      <section className="panel" aria-live="polite">
+    <div className="grid gap-6">
+      <nav aria-label={t.pick}>
+        <GameCards
+          selected={TO_CARD[id]}
+          onSelect={(c) => {
+            const next = FROM_CARD[c];
+            if (!next) return;
+            setId(next);
+            setStatus(null);
+            panel.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }}
+        />
+      </nav>
+      <section ref={panel} className="panel scroll-mt-24" aria-live="polite">
         <div>
-          <h2 className="text-2xl font-semibold">{game.name}</h2>
+          <span className="inline-block rounded-full bg-sun-tint px-3 py-0.5 text-xs font-semibold text-sun">{t.games[id].skill} · {game.age} {t.years}</span>
+          <h2 className="mt-2 text-2xl font-semibold">{game.name}</h2>
           <p className="mt-1 text-soft">{t.games[id].how}</p>
         </div>
         <GameGuide id={id} saves={!!onSave} />

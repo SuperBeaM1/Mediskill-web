@@ -1,7 +1,11 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Kanit:wght@500;600;700&display=swap");
 :root{
-  --bg:#0A0F2C; --panel:#121A40; --line:#2A3366;
-  --orange:#D9680F; --orange-hi:#F28A1E; --gold:#F6B13C;
-  --text:#FFFFFF; --soft:#C9D0F0; --muted:#9AA3C7;
+  /* Light theme matching the MeditSkill website (src/app/globals.css).
+     --bg is the soft inner fill; the page itself is --page. */
+  --page:#FFFFFF; --bg:#F3F5FA; --panel:#FFFFFF; --line:#E1E5F0;
+  --brand:#1B2A7A; --brand-tint:#E8EBF7;
+  --orange:#C2540A; --orange-hi:#E0701E; --gold:#A66F00; --sun-tint:#FFF4D6;
+  --text:#141D4A; --soft:#4E5878; --muted:#5F6886;
 }
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:'Prompt',system-ui,sans-serif;line-height:1.6}
@@ -107,3 +111,35 @@ a.btn{display:inline-block;text-decoration:none}
 .stim.nogo{position:relative;background:#1b1f33;border:4px solid #4a5280;color:#fff;font-size:3.4rem}
 .stim.nogo::after{content:'';position:absolute;top:-14px;right:22%;width:16px;height:22px;border-radius:4px;background:var(--gold);transform:rotate(30deg)}
 .ui-large .stim{font-size:3.2rem}
+
+/* ---------- Light theme overrides (MeditSkill website look) ---------- */
+body{background:var(--page);font-family:'IBM Plex Sans Thai',system-ui,sans-serif;font-size:1.0625rem;line-height:1.65}
+.title,.hero-title,.brand,.gname,.phase,.score-big,.count,.btn{font-family:'Kanit','IBM Plex Sans Thai',system-ui,sans-serif}
+.title,.hero-title{color:var(--brand)}
+.brand{color:var(--brand)}
+.brand .gold{color:#E0901E}
+.kicker{color:var(--orange);font-weight:600}
+.topbar{background:var(--page)}
+.card{box-shadow:0 1px 2px rgba(20,29,74,.04)}
+.btn{border-radius:10px;box-shadow:0 1px 2px rgba(194,84,10,.2)}
+.btn:hover{background:#A84808}
+.btn-ghost{color:var(--text);box-shadow:none}
+.btn-ghost:hover{background:transparent;border-color:var(--brand)}
+.chip{background:var(--panel);color:var(--text)}
+.chip:hover{border-color:var(--brand)}
+.chip[aria-pressed="true"]{background:var(--brand-tint);border-color:var(--brand);color:var(--brand);font-weight:600}
+.pill{background:var(--sun-tint);color:var(--gold)}
+.gicon{stroke:var(--orange);color:var(--orange)}
+.gcard:hover{border-color:var(--brand)}
+.gact{color:var(--orange)}
+.howto li::before{background:var(--brand)}
+.howto b{color:var(--brand);font-weight:600}
+.orb-ring{border-color:var(--line)}
+.orb{border-color:#F6A04D;box-shadow:0 0 50px rgba(224,112,30,.3)}
+.wordcard{border:1px solid var(--line)}
+.btn.btn-choice,.btn.btn-hold{box-shadow:none}
+.btn.btn-choice:hover{background:var(--brand-tint)}
+.btn.btn-hold.pressed{background:var(--orange)}
+.stars{color:var(--line)}
+.feedback{color:var(--orange)}
+:focus-visible{outline-color:var(--brand)}
