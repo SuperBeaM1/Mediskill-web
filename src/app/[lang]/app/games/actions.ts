@@ -13,7 +13,7 @@ const T = dict({
 });
 
 const UUID = /^[0-9a-f-]{36}$/i;
-const CODES = new Set<GameRun["code"]>(["memory_sequence", "go_no_go", "stroop", "breathing_bubble"]);
+const CODES = new Set<GameRun["code"]>(["memory_sequence", "go_no_go", "stroop", "breathing_bubble", "pattern_next"]);
 const int = (v: unknown, min: number, max: number) => typeof v === "number" && Number.isInteger(v) && v >= min && v <= max;
 
 /** Saves one finished round. RLS only lets a parent insert rows for their own child. */

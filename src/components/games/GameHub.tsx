@@ -8,6 +8,7 @@ import { useLocale } from "../LocaleProvider";
 import { GameGuide } from "./GameGuide";
 import { GoNoGo } from "./GoNoGo";
 import { MemorySequence } from "./MemorySequence";
+import { PatternNext } from "./PatternNext";
 import { Stroop } from "./Stroop";
 import { ReportContext, type GameRun } from "./ui";
 
@@ -16,6 +17,7 @@ const GAMES = [
   { id: "memory", name: "Memory Sequence", age: "5+" },
   { id: "gonogo", name: "Go/No-Go", age: "5+" },
   { id: "stroop", name: "Color-Word Stroop", age: "8+" },
+  { id: "pattern", name: "Pattern Next", age: "8+" },
 ] as const;
 
 type Id = (typeof GAMES)[number]["id"];
@@ -28,6 +30,7 @@ const T = dict({
       memory: { skill: "IQ · EF ความจำใช้งาน", how: "ดูช่องสีที่กระพริบ แล้วกดตามลำดับ ลำดับจะยาวขึ้นทุกด่าน" },
       gonogo: { skill: "EF การยับยั้ง · AQ", how: "เห็นผลไม้ให้กดเร็ว ๆ เห็นระเบิดห้ามกด" },
       stroop: { skill: "EF ต้านสิ่งรบกวน", how: "ตอบสีของตัวอักษรที่เห็น ไม่ใช่คำที่อ่านได้" },
+      pattern: { skill: "IQ ตรรกะ", how: "ดูกฎของแถวภาพ แล้วเลือกภาพที่มาต่อในช่อง ?" },
     } as Record<Id, Info>,
     years: "ปี",
     pick: "เลือกเกม",
@@ -43,6 +46,7 @@ const T = dict({
       memory: { skill: "IQ · EF working memory", how: "Watch the pads light up, then tap them in order. The sequence gets longer each level" },
       gonogo: { skill: "EF inhibition · AQ", how: "Tap fast when you see fruit. Don't tap the bomb" },
       stroop: { skill: "EF resisting distraction", how: "Answer the colour of the ink, not the word you read" },
+      pattern: { skill: "IQ logic", how: "Work out the rule in the row of pictures, then pick the one that comes next" },
     },
     years: "yrs",
     pick: "Choose a game",
@@ -58,6 +62,7 @@ const T = dict({
       memory: { skill: "IQ · EF 工作记忆", how: "看色块闪烁，然后按顺序点击，每关序列都会变长" },
       gonogo: { skill: "EF 抑制力 · AQ", how: "看到水果快点，看到炸弹别点" },
       stroop: { skill: "EF 抗干扰", how: "回答字的颜色，而不是字的意思" },
+      pattern: { skill: "IQ 逻辑", how: "找出这一排图案的规律，选出下一个图案" },
     },
     years: "岁",
     pick: "选择游戏",
@@ -122,6 +127,7 @@ export function GameHub({ onSave, locked }: Props) {
             {id === "memory" && <MemorySequence />}
             {id === "gonogo" && <GoNoGo />}
             {id === "stroop" && <Stroop />}
+            {id === "pattern" && <PatternNext />}
           </ReportContext>
         )}
         {status && <p className="hint text-center" role="status">{status}</p>}

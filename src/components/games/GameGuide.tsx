@@ -3,7 +3,7 @@
 import { dict } from "@/lib/i18n";
 import { useLocale } from "../LocaleProvider";
 
-export type GuideId = "breath" | "memory" | "gonogo" | "stroop";
+export type GuideId = "breath" | "memory" | "gonogo" | "stroop" | "pattern";
 type Guide = { steps: string[]; tip: string; save?: string };
 
 const T = dict({
@@ -48,6 +48,15 @@ const T = dict({
         ],
         tip: "ถ้าคำว่า “แดง” เขียนด้วยสีน้ำเงิน ให้ตอบ “น้ำเงิน”",
       },
+      pattern: {
+        steps: [
+          "กด “เริ่มเล่น” จะเห็นแถวภาพที่เรียงตามกฎบางอย่าง ช่องสุดท้ายเป็น “?”",
+          "ดูว่าภาพเปลี่ยนไปอย่างไร เช่น สลับรูปร่าง สลับสี ขนาดเปลี่ยน หรือหมุนไปเรื่อย ๆ",
+          "กดภาพที่ควรอยู่ในช่อง “?” ไม่จับเวลา คิดให้รอบคอบได้",
+          "มีทั้งหมด 10 ข้อ ตอบถูกติดกันกฎจะซับซ้อนขึ้น คะแนนคือจำนวนข้อที่ตอบถูก",
+        ],
+        tip: "ไล่ดูทีละอย่าง เช่น ดูแค่รูปร่างก่อน แล้วค่อยดูสีและขนาด",
+      },
     } as Record<GuideId, Guide>,
   },
   en: {
@@ -91,6 +100,15 @@ const T = dict({
         ],
         tip: "If the word “Red” is written in blue ink, answer “Blue”",
       },
+      pattern: {
+        steps: [
+          "Press Start and you'll see a row of pictures that follow a rule. The last box is “?”",
+          "Work out how the pictures change: shape, colour, size, or turning around",
+          "Tap the picture that belongs in the “?” box. There's no timer, so take your time",
+          "There are 10 questions. Get them right in a row and the rules get trickier. Your score is how many you answer correctly",
+        ],
+        tip: "Check one thing at a time: look at the shapes first, then the colours and sizes",
+      },
     },
   },
   zh: {
@@ -133,6 +151,15 @@ const T = dict({
           "共 15 题，分数是答对的题数",
         ],
         tip: "如果“红”字是用蓝色写的，就选“蓝”",
+      },
+      pattern: {
+        steps: [
+          "点击“开始”，会看到一排按某种规律排列的图案，最后一格是“?”",
+          "观察图案怎样变化：形状、颜色、大小，或者一直在旋转",
+          "点击应该放进“?”格子的图案，不计时，可以慢慢想",
+          "共 10 题，连续答对规律会变难，分数是答对的题数",
+        ],
+        tip: "一次只看一样：先看形状，再看颜色和大小",
       },
     },
   },

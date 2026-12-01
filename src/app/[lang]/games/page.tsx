@@ -9,7 +9,7 @@ import { getLocale } from "@/lib/locale";
 const T = dict({
   th: {
     title: "เกมฝึกสมาธิ",
-    desc: "ลองเล่นเกมฝึกสมาธิของ MeditSkill ฟรี: Breathing Bubble, Memory Sequence, Go/No-Go และ Color-Word Stroop",
+    desc: "ลองเล่นเกมฝึกสมาธิของ MeditSkill ฟรี: Breathing Bubble, Memory Sequence, Go/No-Go, Color-Word Stroop และ Pattern Next",
     eyebrow: "ลองเล่นฟรี",
     hero: "เกมฝึกสมาธิ เล่นวันละ 15–20 นาที",
     heroText: "แต่ละเกมฝึกทักษะคนละด้านในรายงาน 6-I ลองเล่นได้เลยตรงนี้ หน้านี้ไม่บันทึกคะแนน",
@@ -17,11 +17,11 @@ const T = dict({
     keepLink: "เข้าสู่ระบบแล้วเล่นในแอป",
     gymEyebrow: "The Digital Brain Gym",
     gymTitle: "เล่นแบบปรับความยากตามช่วงวัย",
-    gymText: "เลือกช่วงวัยได้ 6 กลุ่ม ตั้งแต่ 4 ขวบถึงผู้สูงอายุ มีเกมใหม่ Pattern Next (หาภาพถัดไป) ให้ลองก่อนใคร",
+    gymText: "เลือกช่วงวัยได้ 6 กลุ่ม ตั้งแต่ 4 ขวบถึงผู้สูงอายุ ความยากของทั้ง 5 เกมปรับให้พอดีกับแต่ละวัย",
     gymCta: "เปิด Brain Gym",
     soonTitle: "เกมที่กำลังจะมา",
     soonText: "เปิดให้นักเรียนในระบบก่อน",
-    soonSkills: ["MQ · EF การวางแผน", "EF จดจ่อต่อเนื่อง", "IQ ตรรกะ", "Creative Focus"],
+    soonSkills: ["MQ · EF การวางแผน", "EF จดจ่อต่อเนื่อง", "Creative Focus"],
     soon: "เร็ว ๆ นี้",
     years: (a: string) => `${a} ปี`,
     designEyebrow: "ออกแบบให้ทุกวัย",
@@ -36,7 +36,7 @@ const T = dict({
   },
   en: {
     title: "Focus games",
-    desc: "Try MeditSkill's focus games for free: Breathing Bubble, Memory Sequence, Go/No-Go and Color-Word Stroop",
+    desc: "Try MeditSkill's focus games for free: Breathing Bubble, Memory Sequence, Go/No-Go, Color-Word Stroop and Pattern Next",
     eyebrow: "Play free",
     hero: "Focus games, 15–20 minutes a day",
     heroText: "Each game trains a different area of the 6-I report. Try them right here. This page doesn't save scores.",
@@ -44,11 +44,11 @@ const T = dict({
     keepLink: "Log in and play in the app",
     gymEyebrow: "The Digital Brain Gym",
     gymTitle: "Play with difficulty matched to your age",
-    gymText: "Pick from 6 age groups, from age 4 to seniors, and try the new Pattern Next game first",
+    gymText: "Pick from 6 age groups, from age 4 to seniors. All 5 games adjust their difficulty to each age",
     gymCta: "Open Brain Gym",
     soonTitle: "Coming soon",
     soonText: "Available to enrolled learners first",
-    soonSkills: ["MQ · EF planning", "EF sustained focus", "IQ logic", "Creative Focus"],
+    soonSkills: ["MQ · EF planning", "EF sustained focus", "Creative Focus"],
     soon: "Coming soon",
     years: (a: string) => `${a} yrs`,
     designEyebrow: "Designed for every age",
@@ -63,7 +63,7 @@ const T = dict({
   },
   zh: {
     title: "专注力游戏",
-    desc: "免费试玩 MeditSkill 专注力游戏：Breathing Bubble、Memory Sequence、Go/No-Go 和 Color-Word Stroop",
+    desc: "免费试玩 MeditSkill 专注力游戏：Breathing Bubble、Memory Sequence、Go/No-Go、Color-Word Stroop 和 Pattern Next",
     eyebrow: "免费试玩",
     hero: "专注力游戏，每天 15–20 分钟",
     heroText: "每款游戏训练 6-I 报告中的不同维度。可以直接在这里试玩，本页不保存分数。",
@@ -71,11 +71,11 @@ const T = dict({
     keepLink: "登录后在 App 中玩",
     gymEyebrow: "The Digital Brain Gym",
     gymTitle: "按年龄段调整难度来玩",
-    gymText: "可选 6 个年龄段，从 4 岁到长者，还能抢先试玩新游戏 Pattern Next（找出下一个图案）",
+    gymText: "可选 6 个年龄段，从 4 岁到长者，5 款游戏的难度都会按年龄调整",
     gymCta: "打开 Brain Gym",
     soonTitle: "即将推出",
     soonText: "优先向在读学员开放",
-    soonSkills: ["MQ · EF 规划能力", "EF 持续专注", "IQ 逻辑", "Creative Focus"],
+    soonSkills: ["MQ · EF 规划能力", "EF 持续专注", "Creative Focus"],
     soon: "即将推出",
     years: (a: string) => `${a} 岁`,
     designEyebrow: "为各年龄段设计",
@@ -90,7 +90,7 @@ const T = dict({
   },
 });
 
-const SOON = [["Tidy Room", "5+"], ["Focus Fish", "8+"], ["Pattern Next", "8+"], ["Code a Robot", "11+"]] as const;
+const SOON = [["Tidy Room", "5+"], ["Focus Fish", "8+"], ["Code a Robot", "11+"]] as const;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = T[await getLocale()];
@@ -126,7 +126,7 @@ export default async function GamesPage() {
 
         <section className="py-14">
           <SectionHead title={t.soonTitle} text={t.soonText} />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {SOON.map(([name, age], i) => (
               <article key={name} className="panel">
                 <span className="pill-wait w-fit">{t.soon}</span>

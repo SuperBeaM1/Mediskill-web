@@ -4,7 +4,7 @@ import { createContext, useContext } from "react";
 import { useLocale } from "../LocaleProvider";
 
 export type GameRun = {
-  code: "memory_sequence" | "go_no_go" | "stroop" | "breathing_bubble";
+  code: "memory_sequence" | "go_no_go" | "stroop" | "breathing_bubble" | "pattern_next";
   level: number;
   score: number;
   accuracy: number | null;

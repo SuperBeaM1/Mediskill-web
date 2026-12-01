@@ -220,4 +220,5 @@ Migration ทั้งหมด **รันบน Supabase แล้ว** ตา
 - [ ] Premium ID LINE `@meditskill` (ตอนนี้ลิงก์ชี้ไป `@meditskill` แต่บัญชียังใช้ `@631uttba`)
 - [ ] คะแนนกิจกรรมกลุ่มจากครูสำหรับ SQ
 - [ ] หัวข้อคาบ Level 2–3 (ตอนนี้เป็น "คาบที่ N")
-- [ ] เกมที่ยังไม่ทำ: Tidy Room, Focus Fish, Pattern Next, Code a Robot
+- [x] Pattern Next (หาภาพถัดไป) เล่นได้ทั้งหน้า /games และในแอป (บันทึกคะแนนเป็น `pattern_next`)
+- [ ] เกมที่ยังไม่ทำ: Tidy Room, Focus Fish, Code a Robot
