@@ -88,6 +88,9 @@ const T = dict({
   },
 });
 
+// Payments and slip status must be fresh per user, so this page waits for them instead of streaming a placeholder.
+export const instant = false;
+
 export async function generateMetadata(): Promise<Metadata> {
   return { title: T[await getLocale()].title };
 }
