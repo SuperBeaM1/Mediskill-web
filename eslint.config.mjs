@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Static game site copied from the MeditSkillGame repo; edited there, not here.
+    "public/brain-gym/**",
   ]),
 ]);
 

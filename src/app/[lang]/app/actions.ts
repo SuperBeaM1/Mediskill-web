@@ -123,7 +123,10 @@ export async function addLearner(_: LearnerState, formData: FormData): Promise<L
     .insert({ parent_id: user.id, nickname, birth_year: birthYear })
     .select("id")
     .single();
-  if (error) return { error: t.add, values };
+  if (error) {
+    console.error("addLearner failed", { user: user.id, code: error.code, message: error.message, details: error.details });
+    return { error: t.add, values };
+  }
   revalidateAll("/app", "layout");
   redirect(`/app?child=${data.id}`);
 }

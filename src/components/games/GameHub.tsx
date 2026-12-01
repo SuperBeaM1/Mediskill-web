@@ -5,6 +5,7 @@ import { nowMs } from "@/lib/format";
 import { dict } from "@/lib/i18n";
 import { BreathCircle } from "@/components/BreathCircle";
 import { useLocale } from "../LocaleProvider";
+import { GameGuide } from "./GameGuide";
 import { GoNoGo } from "./GoNoGo";
 import { MemorySequence } from "./MemorySequence";
 import { Stroop } from "./Stroop";
@@ -111,6 +112,7 @@ export function GameHub({ onSave, locked }: Props) {
           <h2 className="text-2xl font-semibold">{game.name}</h2>
           <p className="mt-1 text-soft">{t.games[id].how}</p>
         </div>
+        <GameGuide id={id} saves={!!onSave} />
         {locked ? (
           <p className="rounded-xl bg-sun-tint px-4 py-6 text-center font-medium text-sun">{locked}</p>
         ) : (

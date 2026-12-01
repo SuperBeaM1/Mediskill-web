@@ -15,6 +15,10 @@ const T = dict({
     heroText: "แต่ละเกมฝึกทักษะคนละด้านในรายงาน 6-I ลองเล่นได้เลยตรงนี้ หน้านี้ไม่บันทึกคะแนน",
     keep: "อยากเก็บคะแนนเข้ารายงานของคุณ?",
     keepLink: "เข้าสู่ระบบแล้วเล่นในแอป",
+    gymEyebrow: "The Digital Brain Gym",
+    gymTitle: "เล่นแบบปรับความยากตามช่วงวัย",
+    gymText: "เลือกช่วงวัยได้ 6 กลุ่ม ตั้งแต่ 4 ขวบถึงผู้สูงอายุ มีเกมใหม่ Pattern Next (หาภาพถัดไป) ให้ลองก่อนใคร",
+    gymCta: "เปิด Brain Gym",
     soonTitle: "เกมที่กำลังจะมา",
     soonText: "เปิดให้นักเรียนในระบบก่อน",
     soonSkills: ["MQ · EF การวางแผน", "EF จดจ่อต่อเนื่อง", "IQ ตรรกะ", "Creative Focus"],
@@ -38,6 +42,10 @@ const T = dict({
     heroText: "Each game trains a different area of the 6-I report. Try them right here. This page doesn't save scores.",
     keep: "Want your scores in your report?",
     keepLink: "Log in and play in the app",
+    gymEyebrow: "The Digital Brain Gym",
+    gymTitle: "Play with difficulty matched to your age",
+    gymText: "Pick from 6 age groups, from age 4 to seniors, and try the new Pattern Next game first",
+    gymCta: "Open Brain Gym",
     soonTitle: "Coming soon",
     soonText: "Available to enrolled learners first",
     soonSkills: ["MQ · EF planning", "EF sustained focus", "IQ logic", "Creative Focus"],
@@ -61,6 +69,10 @@ const T = dict({
     heroText: "每款游戏训练 6-I 报告中的不同维度。可以直接在这里试玩，本页不保存分数。",
     keep: "想把分数记入你的报告？",
     keepLink: "登录后在 App 中玩",
+    gymEyebrow: "The Digital Brain Gym",
+    gymTitle: "按年龄段调整难度来玩",
+    gymText: "可选 6 个年龄段，从 4 岁到长者，还能抢先试玩新游戏 Pattern Next（找出下一个图案）",
+    gymCta: "打开 Brain Gym",
     soonTitle: "即将推出",
     soonText: "优先向在读学员开放",
     soonSkills: ["MQ · EF 规划能力", "EF 持续专注", "IQ 逻辑", "Creative Focus"],
@@ -98,6 +110,19 @@ export default async function GamesPage() {
           </p>
         </PageHero>
         <GameHub />
+
+        <section className="pt-14">
+          <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-6 md:flex-row md:items-center md:justify-between md:p-8">
+            <div>
+              <span className="eyebrow">{t.gymEyebrow}</span>
+              <h2 className="mt-3.5 text-[clamp(22px,2.6vw,28px)] font-semibold">{t.gymTitle}</h2>
+              <p className="mt-2 text-soft">{t.gymText}</p>
+            </div>
+            {/* Static site in public/brain-gym, not a Next route, so a plain <a> rather than next/link. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a href="/brain-gym/index.html" className="btn-primary shrink-0">{t.gymCta}</a>
+          </div>
+        </section>
 
         <section className="py-14">
           <SectionHead title={t.soonTitle} text={t.soonText} />
