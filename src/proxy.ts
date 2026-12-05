@@ -62,5 +62,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // brain-gym/ is the static game site in public/brain-gym; serve it as-is without the locale rewrite.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|brain-gym/|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|brain-gym/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp4)$).*)"],
 };

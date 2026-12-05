@@ -11,7 +11,10 @@ function switchTo(l: Locale) {
   // Drop an explicit /en or /zh prefix so the cookie decides.
   const [, first, ...rest] = window.location.pathname.split("/");
   const path = isLocale(first) ? `/${rest.join("/")}` : window.location.pathname;
-  window.location.assign(path + window.location.search + window.location.hash);
+  const url = path + window.location.search + window.location.hash;
+  // Same address with a #hash (e.g. /#research) is only an in-page jump, so assign() would not reload: reload instead
+  if (window.location.origin + url === window.location.href) window.location.reload();
+  else window.location.assign(url);
 }
 
 export function LanguageSwitcher({ className = "" }: { className?: string }) {

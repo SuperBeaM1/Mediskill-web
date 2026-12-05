@@ -43,8 +43,8 @@ const T = dict({
 export async function SiteHeader() {
   const t = T[await getLocale()];
   return (
-    <header className="sticky top-0 z-10 border-b border-line bg-bg/90 backdrop-blur">
-      <div className="wrap flex items-center gap-4 py-3.5">
+    <header className="theme-light sticky top-0 z-50 border-b border-line bg-bg/95 text-ink backdrop-blur">
+      <div className="wrap-wide flex items-center gap-4 py-3.5">
         <Logo />
         <nav aria-label={t.main} className="ml-auto flex items-center gap-5">
           {t.nav.map(([href, label]) => (
@@ -78,7 +78,7 @@ export async function SiteFooter() {
   const t = T[await getLocale()];
   return (
     <footer className="mt-10 border-t border-line py-7 text-sm text-soft">
-      <div className="wrap grid gap-4">
+      <div className="wrap-wide grid gap-4">
         <nav aria-label={t.footerNav} className="flex flex-wrap gap-x-5 gap-y-2">
           {t.nav.map(([href, label]) => (
             <Link key={href} href={href} className="hover:text-ink">{label}</Link>
