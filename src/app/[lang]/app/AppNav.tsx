@@ -6,11 +6,11 @@ import { Suspense } from "react";
 import { useLocale } from "@/components/LocaleProvider";
 import { isLocale } from "@/lib/i18n";
 
-const HREFS = ["/app", "/app/schedule", "/app/missions", "/app/games", "/app/report", "/app/billing"] as const;
+const HREFS = ["/app", "/app/schedule", "/app/missions", "/app/games", "/app/report", "/app/billing", "/app/account"] as const;
 const T = {
-  th: { nav: "เมนูผู้ปกครอง", links: ["ภาพรวม", "ตารางเรียน", "ภารกิจ", "เกม", "รายงาน 6-I", "ชำระเงิน"] },
-  en: { nav: "Parent menu", links: ["Overview", "Schedule", "Missions", "Games", "6-I report", "Payments"] },
-  zh: { nav: "家长菜单", links: ["概览", "课表", "任务", "游戏", "6-I 报告", "付款"] },
+  th: { nav: "เมนูผู้ปกครอง", links: ["ภาพรวม", "ตารางเรียน", "ภารกิจ", "เกม", "รายงาน 6-I", "ชำระเงิน", "บัญชี"] },
+  en: { nav: "Parent menu", links: ["Overview", "Schedule", "Missions", "Games", "6-I report", "Payments", "Account"] },
+  zh: { nav: "家长菜单", links: ["概览", "课表", "任务", "游戏", "6-I 报告", "付款", "账户"] },
 };
 
 /** Browser path without an explicit /en or /zh prefix. */
@@ -29,7 +29,7 @@ function Links() {
       {HREFS.map((href, i) => (
         <Link
           key={href}
-          href={child && href !== "/app/billing" ? `${href}?child=${child}` : href}
+          href={child && href !== "/app/billing" && href !== "/app/account" ? `${href}?child=${child}` : href}
           aria-current={path === href ? "page" : undefined}
           className={`py-1 font-medium no-underline ${path === href ? "text-ink shadow-[inset_0_-2px_0_var(--brand)]" : "text-soft hover:text-ink"}`}
         >

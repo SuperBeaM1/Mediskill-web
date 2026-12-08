@@ -131,6 +131,35 @@ export async function addLearner(_: LearnerState, formData: FormData): Promise<L
   redirect(`/app?child=${data.id}`);
 }
 
+export type DeleteState = { error?: string } | null;
+// Must match the word shown in app/account/DeleteAccount.tsx (a "use server" file can't export it).
+const CONFIRM_WORD = { th: "ลบ", en: "DELETE", zh: "删除" } as const;
+const DEL = {
+  th: { word: `พิมพ์คำว่า "${CONFIRM_WORD.th}" เพื่อยืนยัน`, staff: "บัญชีครูหรือแอดมินต้องให้แอดมินเป็นผู้ลบ", fail: "ลบบัญชีไม่สำเร็จ ลองใหม่อีกครั้ง" },
+  en: { word: `Type "${CONFIRM_WORD.en}" to confirm`, staff: "Staff accounts are removed by an admin", fail: "Couldn't delete the account. Please try again" },
+  zh: { word: `请输入"${CONFIRM_WORD.zh}"以确认`, staff: "教师或管理员账户需由管理员删除", fail: "删除账户失败，请重试" },
+};
+
+/** PDPA erasure. Order matters: slip files (Storage API only), then the account, then sign out. */
+export async function deleteAccount(_: DeleteState, formData: FormData): Promise<DeleteState> {
+  const l = await actionLocale();
+  const t = DEL[l];
+  if (String(formData.get("confirm") ?? "").trim() !== CONFIRM_WORD[l]) return { error: t.word };
+
+  const { supabase, user } = await requireUser();
+  const { data: files } = await supabase.storage.from("slips").list(user.id);
+  // Storage policy silently keeps slips that are payment evidence.
+  if (files?.length) await supabase.storage.from("slips").remove(files.map((f) => `${user.id}/${f.name}`));
+
+  const { error } = await supabase.rpc("delete_my_account");
+  if (error) {
+    console.error("deleteAccount failed", { user: user.id, message: error.message });
+    return { error: error.message.includes("Staff accounts") ? t.staff : t.fail };
+  }
+  await supabase.auth.signOut();
+  redirect("/");
+}
+
 /** Tick or untick today's off-screen mission (Bangkok day). RLS checks ownership and the day. */
 export async function toggleMission(formData: FormData) {
   const childId = String(formData.get("child_id") ?? "");
