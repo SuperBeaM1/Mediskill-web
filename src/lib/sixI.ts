@@ -11,7 +11,9 @@ import type { Locale } from "./i18n";
  * EQ  average of teacher focus score (present sessions) and breathing practice (1 min = 10, max 100)
  * AQ  bounce-back: share of rounds below the learner's best that were followed by another try the same day
  * MQ  discipline: days practised this month, 20 days = 100
- * SQ  participation: share of recorded class sessions attended
+ * SQ  average of the teacher's group activity scores (sq_group_scores) that month;
+ *     months without any fall back to participation: share of recorded class sessions attended
+ *     (provisional, waiting for the academic team to confirm)
  */
 export const SIX_KEYS = ["iq", "ef", "eq", "aq", "mq", "sq"] as const;
 export type SixKey = (typeof SIX_KEYS)[number];
@@ -57,6 +59,7 @@ type BasisText = {
   mq: (days: number) => string;
   mqNone: string;
   sq: (present: number, total: number) => string;
+  sqGroup: (avg: number, n: number) => string;
   sqNone: string;
 };
 
@@ -73,7 +76,8 @@ const BASIS: Record<Locale, BasisText> = {
     aqNone: "ข้อมูลยังไม่พอ ต้องเล่นซ้ำหลายรอบก่อน",
     mq: (d) => `ฝึก ${d} วันในเดือนนี้ (เป้าหมาย 20 วัน)`,
     mqNone: "ยังไม่ได้ฝึกเดือนนี้",
-    sq: (p, t) => `เข้าเรียน ${p} จาก ${t} คาบที่ครูเช็กชื่อแล้ว`,
+    sq: (p, t) => `เข้าเรียน ${p} จาก ${t} คาบที่ครูเช็กชื่อแล้ว (ยังไม่มีคะแนนกิจกรรมกลุ่มจากครู)`,
+    sqGroup: (a, n) => `ครูให้คะแนนกิจกรรมกลุ่มเฉลี่ย ${a} จาก ${n} คาบ`,
     sqNone: "ยังไม่มีการเช็กชื่อในคลาส",
   },
   en: {
@@ -88,7 +92,8 @@ const BASIS: Record<Locale, BasisText> = {
     aqNone: "Not enough data yet; needs several repeat rounds",
     mq: (d) => `Practised ${d} days this month (goal: 20 days)`,
     mqNone: "No practice this month yet",
-    sq: (p, t) => `Attended ${p} of ${t} sessions with roll call`,
+    sq: (p, t) => `Attended ${p} of ${t} sessions with roll call (no group activity score from the teacher yet)`,
+    sqGroup: (a, n) => `Teacher group activity score averages ${a} over ${n} session(s)`,
     sqNone: "No class roll call yet",
   },
   zh: {
@@ -103,13 +108,16 @@ const BASIS: Record<Locale, BasisText> = {
     aqNone: "数据不足，需要多玩几轮",
     mq: (d) => `本月练习 ${d} 天（目标 20 天）`,
     mqNone: "本月尚未练习",
-    sq: (p, t) => `已点名的 ${t} 节课中出席 ${p} 节`,
+    sq: (p, t) => `已点名的 ${t} 节课中出席 ${p} 节（老师尚未评团体活动分）`,
+    sqGroup: (a, n) => `老师团体活动评分平均 ${a}（共 ${n} 节课）`,
     sqNone: "课堂尚未点名",
   },
 };
 
 export type GameRound = { created_at: string; score: number; accuracy: number | null; duration_s: number; code: string };
 export type RollCall = { present: boolean; focus_score: number | null; starts_at: string };
+/** One teacher SQ score from a group activity, dated by its class session. */
+export type GroupScore = { score: number; starts_at: string };
 export type SixBasis = Record<SixKey, string>;
 
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
@@ -125,7 +133,13 @@ export function lastMonths(now: number, count: number) {
   });
 }
 
-export function computeSixI(rounds: GameRound[], calls: RollCall[], month: string, l: Locale): { scores: SixScores; basis: SixBasis } {
+export function computeSixI(
+  rounds: GameRound[],
+  calls: RollCall[],
+  month: string,
+  l: Locale,
+  groups: GroupScore[] = [],
+): { scores: SixScores; basis: SixBasis } {
   const t = BASIS[l];
   const g = rounds.filter((r) => monthKeyOf(r.created_at) === month).sort((a, b) => a.created_at.localeCompare(b.created_at));
   const c = calls.filter((r) => monthKeyOf(r.starts_at) === month);
@@ -161,7 +175,9 @@ export function computeSixI(rounds: GameRound[], calls: RollCall[], month: strin
   const mq = days ? clamp(days * 5) : null;
 
   const present = c.filter((r) => r.present).length;
-  const sq = c.length ? clamp((present / c.length) * 100) : null;
+  const gs = groups.filter((r) => monthKeyOf(r.starts_at) === month).map((r) => r.score);
+  const groupAvg = avg(gs);
+  const sq = groupAvg != null ? clamp(groupAvg) : c.length ? clamp((present / c.length) * 100) : null;
 
   return {
     scores: { iq, ef, eq, aq, mq, sq },
@@ -173,14 +189,14 @@ export function computeSixI(rounds: GameRound[], calls: RollCall[], month: strin
         : t.eqNone,
       aq: chances >= 2 ? t.aq(chances, retries) : t.aqNone,
       mq: days ? t.mq(days) : t.mqNone,
-      sq: c.length ? t.sq(present, c.length) : t.sqNone,
+      sq: groupAvg != null ? t.sqGroup(Math.round(groupAvg), gs.length) : c.length ? t.sq(present, c.length) : t.sqNone,
     },
   };
 }
 
-/** Loads the rounds and roll calls a learner's 6-I needs, from `fromIso` onward (RLS-scoped). */
+/** Loads the rounds, roll calls and SQ scores a learner's 6-I needs, from `fromIso` onward (RLS-scoped). */
 export async function loadSixIData(supabase: SupabaseClient, childId: string, fromIso: string) {
-  const [{ data: g }, { data: a }] = await Promise.all([
+  const [{ data: g }, { data: a }, { data: q }] = await Promise.all([
     supabase
       .from("game_sessions")
       .select("created_at, score, accuracy, duration_s, game:games(code)")
@@ -188,11 +204,15 @@ export async function loadSixIData(supabase: SupabaseClient, childId: string, fr
       .gte("created_at", fromIso)
       .order("created_at"),
     supabase.from("attendance").select("present, focus_score, session:class_sessions(starts_at)").eq("child_id", childId),
+    supabase.from("sq_group_scores").select("score, session:class_sessions(starts_at)").eq("child_id", childId),
   ]);
   const rounds: GameRound[] = ((g ?? []) as unknown as { created_at: string; score: number; accuracy: number | null; duration_s: number; game: { code: string } | null }[])
     .map((r) => ({ created_at: r.created_at, score: r.score, accuracy: r.accuracy, duration_s: r.duration_s, code: r.game?.code ?? "" }));
   const calls: RollCall[] = ((a ?? []) as unknown as { present: boolean; focus_score: number | null; session: { starts_at: string } | null }[])
     .filter((r) => r.session && r.session.starts_at >= fromIso)
     .map((r) => ({ present: r.present, focus_score: r.focus_score, starts_at: r.session!.starts_at }));
-  return { rounds, calls };
+  const groups: GroupScore[] = ((q ?? []) as unknown as { score: number; session: { starts_at: string } | null }[])
+    .filter((r) => r.session && r.session.starts_at >= fromIso)
+    .map((r) => ({ score: r.score, starts_at: r.session!.starts_at }));
+  return { rounds, calls, groups };
 }

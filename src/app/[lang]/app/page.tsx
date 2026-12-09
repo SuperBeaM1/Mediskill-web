@@ -221,8 +221,8 @@ export default async function Dashboard({ searchParams }: PageProps<"/[lang]/app
   }
   const weekMin = days.reduce((a, d) => a + d.min, 0);
 
-  const cur = computeSixI(six.rounds, six.calls, thisMonth, l).scores;
-  const prev = computeSixI(six.rounds, six.calls, prevMonth, l).scores;
+  const cur = computeSixI(six.rounds, six.calls, thisMonth, l, six.groups).scores;
+  const prev = computeSixI(six.rounds, six.calls, prevMonth, l, six.groups).scores;
   const sixRows = SIX_KEYS.some((k) => cur[k] != null)
     ? SIX_KEYS.map((k) => [k.toUpperCase(), prev[k], cur[k]] as [string, number | null, number | null])
     : null;
