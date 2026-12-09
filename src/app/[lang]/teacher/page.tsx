@@ -11,7 +11,7 @@ type Cls = {
   room: string | null;
   age_group: AgeGroup;
   course: { name: string } | null;
-  enrollments: { status: string }[];
+  enrollments: { status: string; child: { id: string; nickname: string } | null }[];
   class_sessions: { id: string; session_no: number; topic: string; starts_at: string; ends_at: string }[];
 };
 
@@ -26,6 +26,7 @@ const T = dict({
     stats: (s: number, d: number, n: number) => `ผู้เรียน ${s} คน · สอนไปแล้ว ${d}/${n} คาบ`,
     session: (n: number, topic: string) => `คาบ ${n} · ${topic}`,
     rollCall: "เช็กชื่อ",
+    learners: "ผู้เรียน (กดเพื่อดูรายงาน 6-I)",
   },
   en: {
     hello: (n: string) => `Hello, ${n}`,
@@ -37,6 +38,7 @@ const T = dict({
     stats: (s: number, d: number, n: number) => `${s} learners · ${d}/${n} sessions taught`,
     session: (n: number, topic: string) => `Session ${n} · ${topic}`,
     rollCall: "Roll call",
+    learners: "Learners (tap for the 6-I report)",
   },
   zh: {
     hello: (n: string) => `${n} 老师，您好`,
@@ -48,6 +50,7 @@ const T = dict({
     stats: (s: number, d: number, n: number) => `学员 ${s} 人 · 已上 ${d}/${n} 节`,
     session: (n: number, topic: string) => `第 ${n} 节 · ${topic}`,
     rollCall: "点名",
+    learners: "学员（点击查看 6-I 报告）",
   },
 });
 type Text = (typeof T)["th"];
@@ -61,7 +64,7 @@ export default async function TeacherHome() {
   const { supabase, user, name } = await requireTeacher();
   const { data } = await supabase
     .from("classes")
-    .select("id, title, room, age_group, course:courses(name), enrollments(status), class_sessions(id, session_no, topic, starts_at, ends_at)")
+    .select("id, title, room, age_group, course:courses(name), enrollments(status, child:children(id, nickname)), class_sessions(id, session_no, topic, starts_at, ends_at)")
     .eq("teacher_id", user.id)
     .order("title");
   const classes = (data ?? []) as unknown as Cls[];
@@ -95,7 +98,11 @@ export default async function TeacherHome() {
           <h2 id="h-classes" className="text-lg font-semibold">{t.mine}</h2>
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {classes.map((c) => {
-              const seats = c.enrollments.filter((e) => e.status !== "cancelled").length;
+              const active = c.enrollments.filter((e) => e.status !== "cancelled");
+              const seats = active.length;
+              const learners = active
+                .flatMap((e) => (e.child ? [e.child] : []))
+                .sort((a, b) => a.nickname.localeCompare(b.nickname, l));
               const done = c.class_sessions.filter((s) => Date.parse(s.starts_at) <= now).length;
               return (
                 <article key={c.id} className="rounded-xl border border-line bg-surface p-5">
@@ -103,6 +110,23 @@ export default async function TeacherHome() {
                   <h3 className="text-lg font-semibold">{c.title}</h3>
                   <p className="hint">{AGE_GROUP_LABEL[l][c.age_group]}{c.room ? ` · ${c.room}` : ""}</p>
                   <p className="mt-2 text-[0.9375rem]">{t.stats(seats, done, c.class_sessions.length)}</p>
+                  {learners.length > 0 && (
+                    <div className="mt-3 grid gap-2 border-t border-dashed border-line pt-3">
+                      <span className="hint">{t.learners}</span>
+                      <ul className="flex flex-wrap gap-2">
+                        {learners.map((k) => (
+                          <li key={k.id}>
+                            <Link
+                              href={`/teacher/learners/${k.id}`}
+                              className="inline-flex min-h-9 items-center rounded-full border border-line px-3 text-sm text-ink no-underline transition hover:border-brand hover:bg-brand-tint"
+                            >
+                              {k.nickname}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </article>
               );
             })}

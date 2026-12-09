@@ -45,7 +45,7 @@ export default async function SessionPage({ params }: PageProps<"/[lang]/teacher
   const session = s as unknown as Session | null;
   if (!session?.class || session.class.teacher_id !== user.id) notFound();
 
-  const [{ data: enr }, { data: att }, { data: leaves }] = await Promise.all([
+  const [{ data: enr }, { data: att }, { data: leaves }, { data: sqs }] = await Promise.all([
     supabase
       .from("enrollments")
       .select("status, child:children(id, nickname, birth_year, age_group)")
@@ -53,15 +53,18 @@ export default async function SessionPage({ params }: PageProps<"/[lang]/teacher
       .neq("status", "cancelled"),
     supabase.from("attendance").select("child_id, present, focus_score, behavior_note").eq("session_id", id),
     supabase.from("leave_requests").select("child_id").eq("session_id", id),
+    supabase.from("sq_group_scores").select("child_id, score, note").eq("session_id", id),
   ]);
 
   const attBy = new Map((att ?? []).map((a) => [a.child_id as string, a]));
+  const sqBy = new Map((sqs ?? []).map((q) => [q.child_id as string, q]));
   const leaveSet = new Set((leaves ?? []).map((l) => l.child_id as string));
   const rows: RosterRow[] = ((enr ?? []) as unknown as { child: { id: string; nickname: string; birth_year: number; age_group: AgeGroup } | null }[])
     .flatMap((e) => (e.child ? [e.child] : []))
     .sort((a, b) => a.nickname.localeCompare(b.nickname, l))
     .map((c) => {
       const a = attBy.get(c.id);
+      const q = sqBy.get(c.id);
       return {
         id: c.id,
         nickname: c.nickname,
@@ -70,6 +73,8 @@ export default async function SessionPage({ params }: PageProps<"/[lang]/teacher
         present: a ? (a.present as boolean) : null,
         focus: a ? (a.focus_score as number | null) : null,
         note: a ? (a.behavior_note as string | null) : null,
+        sq: q ? (q.score as number) : null,
+        sqNote: q ? (q.note as string | null) : null,
       };
     });
 

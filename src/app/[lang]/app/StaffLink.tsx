@@ -8,7 +8,7 @@ const T = {
   zh: { admin: "管理后台", teacher: "老师页面" },
 };
 
-/** Shortcut to /admin or /teacher, shown only to staff. The pages themselves still check the role. */
+/** Shortcuts to /admin and/or /teacher, shown only to staff. The pages themselves still check the role. */
 export async function StaffLink() {
   const supabase = await createClient();
   const {
@@ -20,9 +20,13 @@ export async function StaffLink() {
   if (role !== "admin" && role !== "teacher") return null;
 
   const t = T[await getLocale()];
-  return (
-    <Link href={role === "admin" ? "/admin" : "/teacher"} className="btn-primary min-h-10 px-3.5 text-sm">
-      {role === "admin" ? t.admin : t.teacher}
-    </Link>
+  // Admins can also be a class teacher, so they get both shortcuts.
+  return role === "admin" ? (
+    <>
+      <Link href="/admin" className="btn-primary min-h-10 px-3.5 text-sm">{t.admin}</Link>
+      <Link href="/teacher" className="btn-ghost min-h-10 px-3.5 text-sm">{t.teacher}</Link>
+    </>
+  ) : (
+    <Link href="/teacher" className="btn-primary min-h-10 px-3.5 text-sm">{t.teacher}</Link>
   );
 }
