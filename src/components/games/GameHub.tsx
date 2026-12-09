@@ -104,6 +104,7 @@ export function GameHub({ onSave, locked }: Props) {
       <nav aria-label={t.pick}>
         <GameCards
           selected={TO_CARD[id]}
+          playable={Object.keys(FROM_CARD)}
           onSelect={(c) => {
             const next = FROM_CARD[c];
             if (!next) return;

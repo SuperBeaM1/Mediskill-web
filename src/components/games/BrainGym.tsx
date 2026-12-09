@@ -19,10 +19,10 @@ export const GAMES = [
   { id: "gonogo", page: "gonogo", name: "Go/No-Go", pillar: "EF/AQ", icon: <><circle cx="14" cy="24" r="10" /><path d="M9 24l4 4 7-8" /><circle cx="34" cy="24" r="10" /><path d="M29 19l10 10M39 19l-10 10" /></> },
   { id: "stroop", page: "stroop", name: "Color-Word Stroop", pillar: "EF", icon: <text x="24" y="30" textAnchor="middle" fontSize="17" fontWeight="700" fill="#2550d9" stroke="none">RED</text> },
   { id: "breathing", page: "breathing", name: "Breathing Bubble", pillar: "EQ", icon: <><circle cx="24" cy="24" r="5" /><circle cx="24" cy="24" r="11" /><circle cx="24" cy="24" r="18" /></> },
-  { id: "tidy", page: null, name: "Tidy Room", pillar: "MQ/EF", icon: <><rect x="8" y="21" width="32" height="19" rx="3" /><path d="M8 21l6-9h20l6 9" /></> },
-  { id: "fish", page: null, name: "Focus Fish", pillar: "EF", icon: <><ellipse cx="21" cy="24" rx="14" ry="9" /><path d="M35 24l9-9v18z" /><circle cx="14" cy="22" r="1.6" fill="currentColor" /></> },
+  { id: "tidy", page: "tidy", name: "Tidy Room", pillar: "MQ/EF", icon: <><rect x="8" y="21" width="32" height="19" rx="3" /><path d="M8 21l6-9h20l6 9" /></> },
+  { id: "fish", page: "fish", name: "Focus Fish", pillar: "EF", icon: <><ellipse cx="21" cy="24" rx="14" ry="9" /><path d="M35 24l9-9v18z" /><circle cx="14" cy="22" r="1.6" fill="currentColor" /></> },
   { id: "pattern", page: "pattern", name: "Pattern Next", pillar: "IQ", icon: <><rect x="3" y="17" width="12" height="12" /><path d="M19 29l6-12 6 12z" /><circle cx="40" cy="23" r="6" /></> },
-  { id: "robot", page: null, name: "Code a Robot", pillar: "Creative", icon: <><rect x="10" y="15" width="28" height="22" rx="4" /><circle cx="19" cy="26" r="3" /><circle cx="29" cy="26" r="3" /><path d="M24 15V8M20 8h8" /></> },
+  { id: "robot", page: "robot", name: "Code a Robot", pillar: "Creative", icon: <><rect x="10" y="15" width="28" height="22" rx="4" /><circle cx="19" cy="26" r="3" /><circle cx="29" cy="26" r="3" /><path d="M24 15V8M20 8h8" /></> },
 ] as const;
 
 export type CardId = (typeof GAMES)[number]["id"];
@@ -65,16 +65,18 @@ const T = dict({
 });
 
 type CardsProps =
-  | { age: Age; selected?: never; onSelect?: never }
-  | { age?: never; selected: CardId; onSelect: (id: CardId) => void };
+  | { age: Age; selected?: never; onSelect?: never; playable?: never }
+  | { age?: never; selected: CardId; onSelect: (id: CardId) => void; playable: readonly string[] };
 
-/** The 8 game cards. With `age` they link to the static games; with `onSelect` they pick a game on the page. */
-export function GameCards({ age, selected, onSelect }: CardsProps) {
+/** The 8 game cards. With `age` they link to the static games; with `onSelect` they pick a game on the page
+    (only the `playable` ones; the rest show "coming soon"). */
+export function GameCards({ age, selected, onSelect, playable }: CardsProps) {
   const t = T[useLocale()];
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))] sm:gap-4">
       {GAMES.map((g) => {
         const on = g.id === selected;
+        const off = !!playable && !playable.includes(g.id);
         const body = (
           <>
             <span className="rounded-full bg-sun-tint px-3 py-0.5 text-xs font-semibold text-sun">{g.pillar}</span>
@@ -83,13 +85,13 @@ export function GameCards({ age, selected, onSelect }: CardsProps) {
             </svg>
             <span className="font-display font-semibold leading-snug text-ink">{g.name}</span>
             <span className="text-[0.875rem] text-soft sm:text-[0.9375rem]">{t.names[g.id]}</span>
-            <span className={`mt-auto pt-1.5 text-[0.875rem] font-medium ${!g.page ? "text-soft" : on ? "text-brand" : "text-orange"}`}>
-              {!g.page ? t.soon : on ? t.playing : t.play}
+            <span className={`mt-auto pt-1.5 text-[0.875rem] font-medium ${off ? "text-soft" : on ? "text-brand" : "text-orange"}`}>
+              {off ? t.soon : on ? t.playing : t.play}
             </span>
           </>
         );
         const cls = "flex h-full flex-col items-center gap-1.5 rounded-2xl border bg-surface px-3 pt-5 pb-4 text-center no-underline transition sm:px-4";
-        if (!g.page) {
+        if (off) {
           return (
             <div key={g.id} aria-disabled="true" className={`${cls} border-line opacity-55`}>
               {body}
