@@ -26,7 +26,7 @@ export async function AuthShell({
   note,
   children,
 }: {
-  active: "login" | "register";
+  active?: "login" | "register";
   title: string;
   text: string;
   steps: string[];

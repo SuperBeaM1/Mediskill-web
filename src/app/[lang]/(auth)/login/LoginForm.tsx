@@ -8,9 +8,9 @@ import { FieldError } from "../FieldError";
 import { PasswordInput } from "../PasswordInput";
 
 const T = {
-  th: { email: "อีเมล", password: "รหัสผ่าน", pending: "กำลังเข้าสู่ระบบ…", submit: "เข้าสู่ระบบ", noAccount: "ยังไม่มีบัญชี?", register: "สมัครสมาชิก" },
-  en: { email: "Email", password: "Password", pending: "Logging in…", submit: "Log in", noAccount: "No account yet?", register: "Sign up" },
-  zh: { email: "邮箱", password: "密码", pending: "正在登录…", submit: "登录", noAccount: "还没有账户？", register: "注册" },
+  th: { email: "อีเมล", password: "รหัสผ่าน", forgot: "ลืมรหัสผ่าน?", pending: "กำลังเข้าสู่ระบบ…", submit: "เข้าสู่ระบบ", noAccount: "ยังไม่มีบัญชี?", register: "สมัครสมาชิก" },
+  en: { email: "Email", password: "Password", forgot: "Forgot password?", pending: "Logging in…", submit: "Log in", noAccount: "No account yet?", register: "Sign up" },
+  zh: { email: "邮箱", password: "密码", forgot: "忘记密码？", pending: "正在登录…", submit: "登录", noAccount: "还没有账户？", register: "注册" },
 };
 
 export function LoginForm() {
@@ -32,7 +32,10 @@ export function LoginForm() {
         <FieldError id="email-err" msg={f.email} />
       </div>
       <div className="field">
-        <label htmlFor="password">{t.password}</label>
+        <div className="flex items-baseline justify-between gap-3">
+          <label htmlFor="password" className="text-[0.9375rem] font-medium">{t.password}</label>
+          <Link href="/forgot-password" className="text-sm text-brand">{t.forgot}</Link>
+        </div>
         <PasswordInput id="password" autoComplete="current-password" invalid={!!f.password} />
         <FieldError id="password-err" msg={f.password} />
       </div>

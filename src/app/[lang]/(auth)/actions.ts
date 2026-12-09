@@ -28,6 +28,11 @@ const T = dict({
     weak: "รหัสผ่านง่ายเกินไป ลองผสมตัวอักษรและตัวเลข",
     failed: "สมัครไม่สำเร็จ ลองใหม่อีกครั้ง",
     sent: (e: string) => `ส่งลิงก์ยืนยันไปที่ ${e} แล้ว เปิดลิงก์ในอีเมลเพื่อเริ่มใช้งาน`,
+    resetSent: (e: string) => `ถ้ามีบัญชีของ ${e} เราได้ส่งลิงก์ตั้งรหัสผ่านใหม่ไปแล้ว ลิงก์ใช้ได้ครั้งเดียว`,
+    resetFailed: "ส่งลิงก์ไม่สำเร็จ ลองใหม่อีกครั้งในอีกสักครู่",
+    expired: "ลิงก์หมดอายุหรือถูกใช้ไปแล้ว ขอลิงก์ใหม่อีกครั้ง",
+    same: "รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสเดิม",
+    updateFailed: "เปลี่ยนรหัสผ่านไม่สำเร็จ ลองใหม่อีกครั้ง",
   },
   en: {
     email: "Enter a valid email, e.g. name@email.com",
@@ -41,6 +46,11 @@ const T = dict({
     weak: "Password is too easy. Try mixing letters and numbers",
     failed: "Sign-up failed. Please try again",
     sent: (e: string) => `We've sent a confirmation link to ${e}. Open it to get started.`,
+    resetSent: (e: string) => `If ${e} has an account, we've sent a link to set a new password. The link works once.`,
+    resetFailed: "Couldn't send the link. Please try again in a moment",
+    expired: "This link has expired or was already used. Request a new one",
+    same: "The new password must differ from the old one",
+    updateFailed: "Couldn't change the password. Please try again",
   },
   zh: {
     email: "请输入正确的邮箱格式，例如 name@email.com",
@@ -54,6 +64,11 @@ const T = dict({
     weak: "密码过于简单，请混合使用字母和数字",
     failed: "注册失败，请重试",
     sent: (e: string) => `验证链接已发送至 ${e}，请打开邮件中的链接开始使用。`,
+    resetSent: (e: string) => `如果 ${e} 已注册，我们已发送重设密码的链接。该链接仅可使用一次。`,
+    resetFailed: "链接发送失败，请稍后重试",
+    expired: "链接已过期或已被使用，请重新申请",
+    same: "新密码不能与旧密码相同",
+    updateFailed: "密码修改失败，请重试",
   },
 });
 
@@ -115,6 +130,36 @@ export async function register(_: FormState, formData: FormData): Promise<FormSt
   }
   if (data.session) redirect("/app");
   return { done: t.sent(email) };
+}
+
+export async function requestReset(_: FormState, formData: FormData): Promise<FormState> {
+  const t = T[await actionLocale()];
+  const email = String(formData.get("email") ?? "").trim();
+  if (!EMAIL.test(email)) return { fields: { email: t.email }, values: { email } };
+
+  const origin = (await headers()).get("origin") ?? "";
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${origin}/auth/confirm?next=/reset-password`,
+  });
+  // Same message whether or not the account exists, so the form can't be used to probe emails
+  if (error && error.status !== 400) return { values: { email }, error: t.resetFailed };
+  return { done: t.resetSent(email) };
+}
+
+export async function updatePassword(_: FormState, formData: FormData): Promise<FormState> {
+  const t = T[await actionLocale()];
+  const password = String(formData.get("password") ?? "");
+  if (password.length < 8) return { fields: { password: t.password } };
+
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: t.expired };
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    return { error: error.code === "same_password" ? t.same : error.code === "weak_password" ? t.weak : t.updateFailed };
+  }
+  redirect("/app");
 }
 
 export async function signOut() {
