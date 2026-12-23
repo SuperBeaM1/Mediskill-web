@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 export type FxText = { great: string; allDone: string; bonus: string; streak: string; streakTitle: string; keepGoing: string; newBadge: string; next: string };
 type Scene = { kind: "streak"; from: number; to: number } | { kind: "done" } | { kind: "badge"; label: string };
@@ -151,22 +151,25 @@ function Rays() {
   );
 }
 
-/** Gold medal on blue ribbons. Spins in (badge-spin), then a light sweeps across its face now and then. */
-function Medal() {
+/** Gold medal on blue ribbons, shared by the new-badge scene and the badge list on the missions page. In the scene it
+    spins in (badge-spin); a light sweeps across its face now and then unless `shine` is off (unearned badges). */
+export function Medal({ className = "w-40 animate-[badge-spin_1.4s_cubic-bezier(.2,.7,.2,1)_backwards] drop-shadow-[0_0_40px_rgb(255_131_25/.55)] sm:w-48", shine = true }: { className?: string; shine?: boolean }) {
+  // Several medals share a page, so each needs its own gradient ids
+  const id = useId().replace(/[^\w-]/g, "");
   return (
-    <svg viewBox="0 0 200 250" className="w-40 animate-[badge-spin_1.4s_cubic-bezier(.2,.7,.2,1)_backwards] overflow-visible drop-shadow-[0_0_40px_rgb(255_131_25/.55)] sm:w-48" aria-hidden="true">
+    <svg viewBox="0 0 200 250" className={`overflow-visible ${className}`} aria-hidden="true">
       <defs>
-        <linearGradient id="md-rim" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={`${id}rim`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#FFF1B8" />
           <stop offset=".45" stopColor="#FFC94D" />
           <stop offset="1" stopColor="#C46A00" />
         </linearGradient>
-        <radialGradient id="md-face" cx="40%" cy="35%" r="75%">
+        <radialGradient id={`${id}face`} cx="40%" cy="35%" r="75%">
           <stop offset="0" stopColor="#FFD58A" />
           <stop offset=".6" stopColor="#FF9A2E" />
           <stop offset="1" stopColor="#E06400" />
         </radialGradient>
-        <clipPath id="md-clip">
+        <clipPath id={`${id}clip`}>
           <circle cx="100" cy="160" r="58" />
         </clipPath>
       </defs>
@@ -176,13 +179,15 @@ function Medal() {
       <path d="M142 0h-36L84 104l30 10z" fill="#2B3AB0" />
       <path d="M132 0h-12l-20 98 10 3z" fill="#A5B4FF" opacity=".4" />
       {/* medal */}
-      <circle cx="100" cy="160" r="72" fill="url(#md-rim)" />
+      <circle cx="100" cy="160" r="72" fill={`url(#${id}rim)`} />
       <circle cx="100" cy="160" r="62" fill="none" stroke="#8A4A00" strokeOpacity=".35" strokeWidth="3" strokeDasharray="2 6" />
-      <circle cx="100" cy="160" r="58" fill="url(#md-face)" />
+      <circle cx="100" cy="160" r="58" fill={`url(#${id}face)`} />
       <path d="M100 118l12.4 25.2 27.8 4-20.1 19.6 4.7 27.7L100 181.4l-24.8 13.1 4.7-27.7-20.1-19.6 27.8-4z" fill="#FFF6E0" stroke="#C46A00" strokeWidth="2" strokeLinejoin="round" />
-      <g clipPath="url(#md-clip)">
-        <rect x="-40" y="90" width="26" height="150" fill="#fff" opacity=".45" transform="rotate(25 100 160)" className="md-shine" />
-      </g>
+      {shine && (
+        <g clipPath={`url(#${id}clip)`}>
+          <rect x="-40" y="90" width="26" height="150" fill="#fff" opacity=".45" transform="rotate(25 100 160)" className="md-shine" />
+        </g>
+      )}
     </svg>
   );
 }
