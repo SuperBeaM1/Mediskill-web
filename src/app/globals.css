@@ -247,7 +247,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .bd-shine { animation: bd-shine 3.2s 1.2s ease-in-out infinite; }
 @keyframes bd-shine { 0% { transform: translateX(-30px) skewX(-20deg); } 40%, 100% { transform: translateX(120px) skewX(-20deg); } }
 /* New-badge scene: flicked up like a coin (squash), flips over and over on the way up (ease-out) and down (ease-in,
-   like gravity), lands face-on with a squash and a small bounce. Its shadow shrinks while it is high. */
+   like gravity), lands face-on with a squash and a small bounce. Its shadow shrinks while it is up high. */
 @keyframes coin-toss {
   0% { opacity: 0; transform: translateY(240px) rotateX(70deg) scale(0.6); }
   8% { opacity: 1; transform: translateY(250px) rotateX(70deg) scale(0.65, 0.5); animation-timing-function: cubic-bezier(0.1, 0.6, 0.3, 1); }
