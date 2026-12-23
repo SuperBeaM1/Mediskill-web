@@ -269,30 +269,38 @@ html:has(dialog[open]) { overflow: hidden; }
 @keyframes fx-fade { from { opacity: 0; } }
 @keyframes th-glow { 0% { opacity: 0; transform: scale(0.4); } 40% { opacity: 1; transform: scale(1.15); } 100% { opacity: 1; transform: none; } }
 @keyframes num-punch { 50% { transform: scale(1.1); } }
-/* Streak scene toss (1.9 s, the hand and the orb in step): the hand rises holding the grey orb, dips, flicks it up and
-   drops away; the orb squashes, stretches, spins up past the centre and settles; then it lights (th-lit).
-   Resting places without animation (reduced motion): hand out of sight, orb in the centre and lit. */
-.th-hand { transform: translateY(440px); animation: th-hand 1.9s cubic-bezier(0.3, 0.7, 0.3, 1) both; }
+/* Streak scene toss (2 s, the hand and the orb in step), Disney-style timing: the hand glides in on an arc holding a
+   small grey orb (scale .5), dips to wind up, flicks, overshoots and settles; the orb squashes, stretches, spins up
+   past the centre and eases back. At 2 s the orb flickers on (th-lit) and swells to full size (th-grow) while the
+   hand catches the light (th-rim) and lowers away (th-hand-out).
+   Resting places without animation (reduced motion): hand out of sight, orb in the centre, full size and lit. */
+.th-hand { transform: translate(140px, 420px); transform-origin: 80% 90%; animation: th-hand 2s cubic-bezier(0.25, 0.8, 0.3, 1) both, th-hand-out 0.8s 2.4s cubic-bezier(0.5, 0, 0.75, 0) forwards; }
 @keyframes th-hand {
-  0% { transform: translateY(440px); }
-  18% { transform: translateY(0); }
-  30% { transform: translateY(16px); }
-  38% { transform: translateY(-34px) rotate(-5deg); }
-  48% { transform: translateY(0); }
-  70%, 100% { transform: translateY(440px); }
+  0% { transform: translate(140px, 300px) rotate(10deg); }
+  22% { transform: none; }
+  34% { transform: translateY(14px) rotate(2deg); }
+  42% { transform: translate(-6px, -30px) rotate(-7deg); }
+  52% { transform: translateY(5px) rotate(1.5deg); }
+  62%, 100% { transform: none; }
 }
-.th-orb { animation: th-orb 1.9s backwards; }
+@keyframes th-hand-out { to { transform: translate(90px, 640px) rotate(14deg); opacity: 0; } }
+.th-orb { animation: th-orb 2s forwards, th-grow 0.9s 2.05s cubic-bezier(0.3, 1.5, 0.5, 1) forwards; }
 @keyframes th-orb {
-  0% { transform: translateY(676px); animation-timing-function: cubic-bezier(0.3, 0.7, 0.3, 1); }
-  18% { transform: translateY(236px); }
-  30% { transform: translateY(252px) scale(1.08, 0.92); }
-  38% { transform: translateY(200px) scale(0.92, 1.1); animation-timing-function: cubic-bezier(0.15, 0.7, 0.35, 1); }
-  72% { transform: translateY(-44px) rotate(320deg); animation-timing-function: ease-in-out; }
-  86% { transform: translateY(8px) rotate(352deg) scale(1.05, 0.95); }
-  100% { transform: rotate(360deg); }
+  0% { transform: translate(140px, 526px) scale(0.5) rotate(10deg); animation-timing-function: cubic-bezier(0.25, 0.8, 0.3, 1); }
+  22% { transform: translateY(226px) scale(0.5); }
+  34% { transform: translateY(240px) scale(0.55, 0.45); }
+  42% { transform: translate(-4px, 182px) scale(0.44, 0.58); animation-timing-function: cubic-bezier(0.15, 0.75, 0.35, 1); }
+  74% { transform: translateY(-22px) scale(0.5) rotate(330deg); animation-timing-function: ease-in-out; }
+  88% { transform: translateY(5px) scale(0.5) rotate(356deg); }
+  100% { transform: scale(0.5) rotate(360deg); }
 }
-.th-lit { animation: th-lit 0.7s 1.95s ease-out backwards; }
-@keyframes th-lit { 0% { opacity: 0; filter: brightness(1); } 35% { opacity: 1; filter: brightness(1.35); } 100% { opacity: 1; filter: none; } }
+@keyframes th-grow { from { transform: scale(0.5); } }
+.th-lit { animation: th-lit 0.9s 2s ease-out backwards; }
+@keyframes th-lit { 0% { opacity: 0; } 12% { opacity: 0.5; } 22% { opacity: 0.1; } 40% { opacity: 1; filter: brightness(1.35); } 100% { opacity: 1; filter: none; } }
+.th-rim { animation: fx-fade 0.6s 2.1s backwards; }
+/* Fingers follow through: they curl in with the dip, flick up with the toss, wobble back */
+.th-fingers { transform-origin: 136px 120px; animation: th-fingers 2s ease-in-out both; }
+@keyframes th-fingers { 0%, 26% { transform: none; } 34% { transform: rotate(5deg); } 42% { transform: rotate(-12deg); } 54% { transform: rotate(3deg); } 64%, 100% { transform: none; } }
 /* Streak scene: the number column (old number above the new one) slides up one line */
 @keyframes num-roll { from { transform: translateY(0); } to { transform: translateY(-50%); } }
 @keyframes num-pop { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.15); box-shadow: 0 0 0 10px rgb(255 131 25 / 0.25); } }

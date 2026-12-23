@@ -189,45 +189,84 @@ function Medal() {
 
 const FLAME = "M12 1.5c1.2 3.8 6 6 6 11.5a6 6 0 0 1-12 0c0-2.4 1.2-4 2.4-5.3.3 1.9 1.4 3.1 2.6 3.6C10.3 8 10.8 4.6 12 1.5z";
 const FLAME_CORE = "M12 21.5a2.8 2.8 0 0 1-2.8-2.8c0-1.5 1-2.4 1.8-3.4.4.9 1 1.4 1.7 1.7.7.3 1.1.9 1.1 1.7a2.8 2.8 0 0 1-1.8 2.8z";
+// Open hand, palm up, reaching in from the bottom right like the homepage hero video. Fingers are thick round
+// strokes (back ones darker for depth) whose tips curl up; the arm fades out to the right.
+const FINGERS = [
+  { d: "M134 110Q104 104 80 99Q70 97 68 90", c: "#DDA07C" },
+  { d: "M134 117Q98 112 68 108Q57 106 55 98", c: "#E7AD88" },
+  { d: "M136 124Q98 121 60 118Q47 116 45 107", c: "#F0BA95" },
+  { d: "M140 131Q104 132 68 129Q55 128 51 120", c: "#F7C9A6" },
+];
+const PALM = "M128 104Q160 96 204 104Q238 111 262 124L272 160Q226 166 184 158Q148 152 132 138Z";
+const ARM = "M236 108L330 140L330 210L246 210Q238 170 230 140Z";
 
-/** A friendly cartoon hand (MeditSkill blue sleeve) that rises, cups the orb and tosses it. */
+/** The hand from the homepage video, drawn soft like a cartoon: warm skin, a raised thumb, four fingers that flick
+    when it tosses (th-fingers), and an orange rim of light once the orb lights (th-rim). */
 function Hand() {
   return (
-    <svg viewBox="0 0 200 220" className="th-hand pointer-events-none absolute top-[calc(100%+120px)] left-1/2 w-56 -translate-x-1/2" aria-hidden="true">
-      <path d="M64 150h72v80H64z" fill="#3D4FD6" />
-      <path d="M64 150h18v80H64z" fill="#2B3AB0" />
-      <rect x="56" y="138" width="88" height="22" rx="11" fill="#A5B4FF" />
-      {/* thumb and fingers curling up round the cup */}
-      <rect x="30" y="58" width="26" height="58" rx="13" fill="#FFC9A0" transform="rotate(-24 43 116)" />
-      <rect x="146" y="50" width="24" height="56" rx="12" fill="#F6B88A" transform="rotate(22 158 106)" />
-      <rect x="132" y="62" width="24" height="52" rx="12" fill="#FFC9A0" transform="rotate(14 144 114)" />
-      {/* cupped palm */}
-      <path d="M44 92Q44 146 100 146Q156 146 156 92Z" fill="#FFC9A0" />
-      <ellipse cx="100" cy="92" rx="56" ry="12" fill="#F2A877" />
-      <path d="M70 120q30 12 60 0" stroke="#E9976A" strokeWidth="4" strokeLinecap="round" fill="none" opacity=".7" />
+    <svg viewBox="0 0 320 200" className="th-hand pointer-events-none absolute top-[calc(100%+90px)] left-[calc(50%-150px)] w-80 overflow-visible" aria-hidden="true">
+      <defs>
+        <linearGradient id="th-skin" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FAD9C1" />
+          <stop offset="1" stopColor="#DA9670" />
+        </linearGradient>
+        <linearGradient id="th-rim" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FFB566" stopOpacity=".95" />
+          <stop offset=".3" stopColor="#FF8A1F" stopOpacity=".3" />
+          <stop offset=".55" stopColor="#FF8A1F" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="th-arm-fade" x1="0" y1="0" x2="1" y2="0">
+          <stop offset=".66" stopColor="#fff" />
+          <stop offset=".98" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <mask id="th-arm-mask">
+          <rect width="330" height="210" fill="url(#th-arm-fade)" />
+        </mask>
+      </defs>
+      <g mask="url(#th-arm-mask)">
+        <path d={ARM} fill="url(#th-skin)" />
+        {/* thumb */}
+        <path d="M196 110Q184 90 170 82Q162 78 160 85" stroke="#F0BC97" strokeWidth="19" strokeLinecap="round" fill="none" />
+        <path d={PALM} fill="url(#th-skin)" />
+        <g className="th-fingers">
+          {FINGERS.map((f) => (
+            <path key={f.d} d={f.d} stroke={f.c} strokeWidth="16" strokeLinecap="round" fill="none" />
+          ))}
+        </g>
+        <path d="M150 112Q176 118 204 116" stroke="#C47A55" strokeWidth="2.5" strokeLinecap="round" fill="none" opacity=".35" />
+        {/* rim light from the lit orb, along the top edges */}
+        <g className="th-rim" fill="none" stroke="#FFB566" strokeLinecap="round" opacity=".85">
+          <path d="M136 106Q104 100 80 95" strokeWidth="3" />
+          <path d="M140 104Q170 98 204 104Q236 111 258 122" strokeWidth="3" />
+          <path d="M190 104Q180 88 168 80" strokeWidth="3" />
+        </g>
+        <path d={PALM} fill="url(#th-rim)" className="th-rim" />
+      </g>
     </svg>
   );
 }
 
-/** The streak scene (~4.5 s), kept plain like Duolingo's: a hand tosses a grey orb, it settles in the centre and
-    lights into the MeditSkill orb with one soft glow, a white flame appears, the number rolls from the old streak
-    to the new one, then the week row ticks today. */
+/** The streak scene (~5 s), Disney-style motion kept plain like Duolingo's: the hand glides in with a small grey orb,
+    winds up and tosses it; the orb spins up, flickers on like a bulb and swells into the MeditSkill orb as a big
+    soft light blooms behind it (like the homepage video); the hand catches the light and lowers away. Then a white
+    flame appears, the number rolls from the old streak to the new one, and the week row ticks today. */
 function StreakScene({ from, to, week, t }: { from: number; to: number; week: Week; t: FxText }) {
   return (
     <>
       <span className="relative grid place-items-center">
-        <span aria-hidden="true" className="relative grid size-36 place-items-center sm:size-44">
-          {/* one soft glow that blooms when the orb lights, then stays */}
-          <span className="absolute -inset-10 animate-[th-glow_1.2s_1.95s_ease-out_backwards] rounded-full bg-[radial-gradient(closest-side,rgb(255_138_31/.45),transparent)]" />
-          <span className="absolute inset-0 animate-[ring-out_1.1s_2s_ease-out] rounded-full border-2 border-[#FFB566] opacity-0" />
+        <span aria-hidden="true" className="relative grid size-40 place-items-center">
+          {/* the big soft bloom, as in the homepage video */}
+          <span className="absolute -inset-24 animate-[th-glow_1.3s_2.05s_cubic-bezier(.2,.7,.2,1)_backwards,orb-breathe_5s_3.4s_ease-in-out_infinite] rounded-full bg-[radial-gradient(closest-side,rgb(255_196_140/.55),rgb(255_138_31/.32)_55%,rgb(245_124_0/.12)_80%,transparent)]" />
+          <span className="absolute inset-0 animate-[ring-out_1.2s_2.15s_ease-out] rounded-full border-2 border-[#FFB566] opacity-0" />
           <Hand />
-          {/* the orb: tossed up grey, then lit from the centre like the logo */}
+          {/* the orb: small and grey in the hand, tossed up, then lit from the centre like the logo */}
           <span className="th-orb absolute inset-0">
             <span className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_40%_35%,#F4F5F7_0%,#C9CDD5_40%,#8E949F_78%,#5F6570_100%)]" />
-            <span className="th-lit absolute inset-0 rounded-full bg-[radial-gradient(circle,#FFF4E6_0%,#FFB566_38%,#FF8A1F_74%,#F57C00_100%)]" />
+            <span className="th-lit absolute inset-0 rounded-full bg-[radial-gradient(circle,#FFF4E6_0%,#FFB566_38%,#FF8A1F_74%,#F57C00_100%)] shadow-[0_0_80px_-10px_#FF8319]" />
+            <span className="absolute top-[14%] left-[22%] h-[16%] w-[26%] -rotate-[25deg] rounded-full bg-white/45 blur-[1px]" />
             <span className="absolute inset-0 grid place-items-center">
-              <svg viewBox="0 0 24 24" className="size-[52%] animate-[flame-burst_0.8s_2.25s_cubic-bezier(.2,.7,.2,1.3)_backwards] overflow-visible">
-                <g className="origin-bottom animate-[flame-flicker_1.6s_3.1s_ease-in-out_infinite] [transform-box:fill-box]">
+              <svg viewBox="0 0 24 24" className="size-[52%] animate-[flame-burst_0.8s_2.75s_cubic-bezier(.2,.7,.2,1.3)_backwards] overflow-visible">
+                <g className="origin-bottom animate-[flame-flicker_1.6s_3.6s_ease-in-out_infinite] [transform-box:fill-box]">
                   <path d={FLAME} fill="#FFFAF2" />
                   <path d={FLAME_CORE} fill="#FFB566" />
                 </g>
@@ -241,23 +280,23 @@ function StreakScene({ from, to, week, t }: { from: number; to: number; week: We
       <p id="fx-title" className="grid justify-items-center text-[#FF9A2E]">
         <span className="sr-only">{to} </span>
         {/* Old number above the new one; the column slides up one line, then the number gives a small bump */}
-        <span aria-hidden="true" className="block h-[1.1em] animate-[fx-fade_0.4s_2.45s_backwards,num-punch_0.4s_3.4s_ease-out] overflow-hidden font-display text-[clamp(96px,20vw,150px)] leading-[1.1] font-black tabular-nums">
-          <span className="flex animate-[num-roll_0.7s_2.7s_cubic-bezier(.3,1.4,.5,1)_both] flex-col">
+        <span aria-hidden="true" className="block h-[1.1em] animate-[fx-fade_0.4s_2.95s_backwards,num-punch_0.4s_3.9s_ease-out] overflow-hidden font-display text-[clamp(96px,20vw,150px)] leading-[1.1] font-black tabular-nums">
+          <span className="flex animate-[num-roll_0.7s_3.2s_cubic-bezier(.3,1.4,.5,1)_both] flex-col">
             <span>{from}</span>
             <span>{to}</span>
           </span>
         </span>
-        <span className="fx-step -mt-1 text-[clamp(26px,4.5vw,36px)] leading-tight font-bold [--at:3.1s]">{t.streakTitle}</span>
+        <span className="fx-step -mt-1 text-[clamp(26px,4.5vw,36px)] leading-tight font-bold [--at:3.6s]">{t.streakTitle}</span>
       </p>
 
-      <ol className="fx-step mt-4 flex gap-2 rounded-2xl border border-white/10 bg-white/[.04] px-4 py-3.5 sm:gap-3 [--at:3.4s]">
+      <ol className="fx-step mt-4 flex gap-2 rounded-2xl border border-white/10 bg-white/[.04] px-4 py-3.5 sm:gap-3 [--at:3.9s]">
         {week.map((d, i) => {
           const today = i === week.length - 1;
           return (
             <li key={i} className="grid justify-items-center gap-1.5">
               <span className={`text-xs ${today ? "font-bold text-[#FF9A2E]" : "text-soft"}`}>{d.label}</span>
               <span
-                className={`grid size-8 place-items-center rounded-full text-sm font-black sm:size-9 ${d.on ? "bg-[#FF9A2E] text-white" : "bg-white/10"} ${today && d.on ? "fx-pop [--at:3.9s]" : ""}`}
+                className={`grid size-8 place-items-center rounded-full text-sm font-black sm:size-9 ${d.on ? "bg-[#FF9A2E] text-white" : "bg-white/10"} ${today && d.on ? "fx-pop [--at:4.4s]" : ""}`}
               >
                 {d.on ? "✓" : ""}
               </span>
@@ -265,7 +304,7 @@ function StreakScene({ from, to, week, t }: { from: number; to: number; week: We
           );
         })}
       </ol>
-      <p className="fx-step text-base text-soft [--at:4.1s]">{t.keepGoing}</p>
+      <p className="fx-step text-base text-soft [--at:4.6s]">{t.keepGoing}</p>
     </>
   );
 }
@@ -313,7 +352,7 @@ function Celebration({ scene, week, t, onClose }: { scene: Scene; week: Week; t:
             <p className="fx-step text-2xl font-semibold [--at:1.3s]">{scene.label}</p>
           </>
         )}
-        <form method="dialog" className={`fx-step mt-4 ${scene.kind === "streak" ? "[--at:4.4s]" : "[--at:3.3s]"}`}>
+        <form method="dialog" className={`fx-step mt-4 ${scene.kind === "streak" ? "[--at:4.9s]" : "[--at:3.3s]"}`}>
           <button autoFocus className="btn-primary min-h-13 min-w-60 rounded-2xl text-lg shadow-[0_14px_40px_-12px_#FF8319]">{t.next}</button>
         </form>
       </div>
