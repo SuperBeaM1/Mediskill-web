@@ -265,11 +265,10 @@ html:has(dialog[open]) { overflow: hidden; }
 @keyframes m-shadow { 50% { transform: scale(0.6); opacity: 0.12; } }
 /* Missions week strip: done days light up as flames one after another */
 .is-in .fire-in { animation: fx-pop 0.7s calc(0.3s + var(--i) * 0.12s) cubic-bezier(0.2, 0.7, 0.2, 1.5) backwards; }
-/* Streak scene (<MissionFx>): screen flash, halo fade-in, lens flare opening from the centre, number punch on landing */
-@keyframes fx-flash { 0% { opacity: 0; } 18% { opacity: 0.9; } 100% { opacity: 0; } }
+/* Streak scene (<MissionFx>): fade-ins, the soft glow that blooms as the orb lights, the number's bump on landing */
 @keyframes fx-fade { from { opacity: 0; } }
-@keyframes fx-flare { 0% { transform: translate(-50%, -50%) scaleX(0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(-50%, -50%) scaleX(1); opacity: 0.35; } }
-@keyframes num-punch { 50% { transform: scale(1.16); } }
+@keyframes th-glow { 0% { opacity: 0; transform: scale(0.4); } 40% { opacity: 1; transform: scale(1.15); } 100% { opacity: 1; transform: none; } }
+@keyframes num-punch { 50% { transform: scale(1.1); } }
 /* Streak scene toss (1.9 s, the hand and the orb in step): the hand rises holding the grey orb, dips, flicks it up and
    drops away; the orb squashes, stretches, spins up past the centre and settles; then it lights (th-lit).
    Resting places without animation (reduced motion): hand out of sight, orb in the centre and lit. */
@@ -294,8 +293,7 @@ html:has(dialog[open]) { overflow: hidden; }
 }
 .th-lit { animation: th-lit 0.7s 1.95s ease-out backwards; }
 @keyframes th-lit { 0% { opacity: 0; filter: brightness(1); } 35% { opacity: 1; filter: brightness(1.35); } 100% { opacity: 1; filter: none; } }
-@keyframes th-rays { 0% { opacity: 0; transform: scale(0.2) rotate(-40deg); } 100% { opacity: 1; transform: none; } }
-/* Streak scene: the number column (old above new) slides up one line */
+/* Streak scene: the number column (old number above the new one) slides up one line */
 @keyframes num-roll { from { transform: translateY(0); } to { transform: translateY(-50%); } }
 @keyframes num-pop { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.15); box-shadow: 0 0 0 10px rgb(255 131 25 / 0.25); } }
 
