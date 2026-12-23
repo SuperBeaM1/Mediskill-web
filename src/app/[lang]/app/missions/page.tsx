@@ -64,11 +64,22 @@ function Star({ on, className = "size-5" }: { on: boolean; className?: string })
   );
 }
 
+/** Three-layer flame: red-orange outer tongue lit from the base, gold middle, cream core, and a small highlight.
+    The same gradient id on every copy is fine: the definitions are identical. */
 function Flame({ className = "size-8" }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
-      <path d="M12 2c1 3.5 5 5.6 5 10.5A5 5 0 0 1 7 12.5c0-2 1-3.4 2-4.5.3 1.6 1.2 2.6 2.2 3C10.6 8.3 11 5 12 2z" fill="#F27A12" />
-      <path d="M12 21a3 3 0 0 1-3-3c0-1.6 1.2-2.5 2-3.6.4 1 1.1 1.5 1.8 1.8.7.3 1.2 1 1.2 1.8a3 3 0 0 1-2 3z" fill="#FFD27A" />
+      <defs>
+        <radialGradient id="flame-g" cx="12" cy="19" r="15" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#FFC93D" />
+          <stop offset=".45" stopColor="#FF8A1F" />
+          <stop offset=".85" stopColor="#F2461F" />
+        </radialGradient>
+      </defs>
+      <path d="M12 1.6c.7 2.7 2.6 4.1 4.1 5.8 1.7 1.9 3.2 3.9 3.2 7a7.3 7.3 0 0 1-14.6 0c0-2.7 1.3-4.7 2.8-6.2.2 1.9 1.1 3.1 2.3 3.7-.4-3.7.3-7.3 2.2-10.3z" fill="url(#flame-g)" />
+      <path d="M12.2 8.8c1.4 2 4.1 3.5 4.1 6.6a4.3 4.3 0 0 1-8.6 0c0-1.6.8-2.8 1.7-3.7.2 1.2.9 1.9 1.6 2.3-.2-2.1.2-3.8 1.2-5.2z" fill="#FFC43D" />
+      <path d="M12 13.9c.9 1.3 2.4 2.2 2.4 3.9a2.4 2.4 0 0 1-4.8 0c0-1.6 1.2-2.6 2.4-3.9z" fill="#FFF4CC" />
+      <path d="M7.6 12.2c-.7 1.1-1 2.2-1 3.4" stroke="#fff" strokeWidth="1.1" strokeLinecap="round" fill="none" opacity=".55" />
     </svg>
   );
 }
