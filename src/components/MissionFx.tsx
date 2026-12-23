@@ -238,11 +238,10 @@ const PALM = "M128 104Q160 96 204 104Q238 111 262 124L272 160Q226 166 184 158Q14
 const ARM = "M236 108L330 140L330 210L246 210Q238 170 230 140Z";
 
 /** The hand from the homepage video, drawn soft like a cartoon: warm skin, a raised thumb, four fingers that flick
-    when it tosses (th-fingers), and an orange rim of light once the orb lights (th-rim). `anim` picks the scene's
-    choreography: th-hand (toss the streak orb) or coin-hand (flick the new badge, no rim light). */
-function Hand({ anim = "th-hand" }: { anim?: string }) {
+    when it tosses (th-fingers), and an orange rim of light once the orb lights (th-rim). */
+function Hand() {
   return (
-    <svg viewBox="0 0 320 200" className={`${anim} pointer-events-none absolute top-[calc(100%+90px)] left-[calc(50%-150px)] w-80 overflow-visible`} aria-hidden="true">
+    <svg viewBox="0 0 320 200" className="th-hand pointer-events-none absolute top-[calc(100%+90px)] left-[calc(50%-150px)] w-80 overflow-visible" aria-hidden="true">
       <defs>
         <linearGradient id="th-skin" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#FAD9C1" />
@@ -382,15 +381,14 @@ function Celebration({ scene, week, t, onClose }: { scene: Scene; week: Week; t:
           </>
         ) : (
           <>
-            {/* A hand flicks the badge up like a coin. In the air it shows only the mystery face, flipping over and over;
-                it lands face-on with a flash that reveals the badge earned, then the light opens. */}
+            {/* The mystery badge pops up, flicks itself into the air like a coin and flips over and over; it lands
+                face-on with a flash that reveals the badge earned, then the light opens. */}
             <span className="relative isolate mb-5 grid place-items-center [perspective:900px]">
               <span aria-hidden="true" className="absolute inset-0 -z-10 animate-[fx-fade_0.8s_2.15s_backwards]">
                 <Rays />
               </span>
               <span aria-hidden="true" className="absolute inset-[15%] -z-10 animate-[ring-out_1.1s_2.1s_ease-out] rounded-full border-2 border-[#FFC94D] opacity-0" />
               <span aria-hidden="true" className="absolute -bottom-3 left-1/2 -z-10 h-4 w-28 -translate-x-1/2 animate-[coin-shadow_2.6s_backwards] rounded-[50%] bg-black/45 blur-[3px]" />
-              <Hand anim="coin-hand" />
               <span className="relative animate-[coin-toss_2.6s_backwards]">
                 <Badge id={scene.id} className="w-40 drop-shadow-[0_0_40px_rgb(255_131_25/.45)] sm:w-48" />
                 <span aria-hidden="true" className="absolute inset-0 animate-[fx-hide_0.12s_2.05s_forwards]">

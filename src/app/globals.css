@@ -246,28 +246,14 @@ html:has(dialog[open]) { overflow: hidden; }
 /* Achievement badges (<Badge>): a slanted light sweeps across the face every few seconds */
 .bd-shine { animation: bd-shine 3.2s 1.2s ease-in-out infinite; }
 @keyframes bd-shine { 0% { transform: translateX(-30px) skewX(-20deg); } 40%, 100% { transform: translateX(120px) skewX(-20deg); } }
-/* New-badge scene (2.6 s, hand and badge in step): the hand glides in with the badge lying flat on the palm (0.5 s),
-   dips and flicks (0.75 s), then lowers away. The badge flips over and over on the way up (ease-out) and down (ease-in,
-   like gravity) showing only the mystery face, lands face-on at 2.08 s with a squash and a small bounce, and the
-   mystery face drops away in a flash (fx-hide, coin-flash). Its shadow shrinks while it is up high.
-   The hand's opacity is pinned at 42%, or it would start fading from the very first frame. */
-.coin-hand { transform: translate(140px, 420px); transform-origin: 80% 90%; animation: coin-hand 2.6s cubic-bezier(0.25, 0.8, 0.3, 1) both; }
-@keyframes coin-hand {
-  0% { transform: translate(140px, 300px) rotate(10deg); }
-  19% { transform: none; }
-  25% { transform: translateY(14px) rotate(2deg); }
-  29% { transform: translate(-6px, -30px) rotate(-8deg); }
-  36% { transform: translateY(5px) rotate(1.5deg); }
-  42% { transform: none; opacity: 1; animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0); }
-  65%, 100% { transform: translate(90px, 640px) rotate(14deg); opacity: 0; }
-}
-.coin-hand .th-fingers { animation: coin-fingers 2.6s ease-in-out both; }
-@keyframes coin-fingers { 0%, 21% { transform: none; } 25% { transform: rotate(5deg); } 29% { transform: rotate(-16deg); } 36% { transform: rotate(3deg); } 42%, 100% { transform: none; } }
-.coin-hand .th-rim { display: none; }
+/* New-badge scene (2.6 s): the mystery badge pops up low (0.5 s), crouches and flicks itself up (0.65 s), flips over
+   and over on the way up (ease-out) and down (ease-in, like gravity), lands face-on at 2.08 s with a squash and a
+   small bounce, and the mystery face drops away in a flash (fx-hide, coin-flash). Its shadow shrinks while it's up high. */
 @keyframes coin-toss {
-  0% { transform: translate(140px, 560px) rotateX(72deg) scale(0.5) rotate(10deg); animation-timing-function: cubic-bezier(0.25, 0.8, 0.3, 1); }
-  19% { transform: translateY(260px) rotateX(72deg) scale(0.5); }
-  25% { transform: translateY(274px) rotateX(72deg) scale(0.55, 0.42); animation-timing-function: cubic-bezier(0.1, 0.6, 0.3, 1); }
+  0% { opacity: 0; transform: translateY(200px) scale(0.2); animation-timing-function: cubic-bezier(0.3, 1.6, 0.5, 1); }
+  12% { opacity: 1; transform: translateY(200px) scale(0.6); }
+  19% { transform: translateY(200px) scale(0.55); }
+  25% { transform: translateY(214px) rotateX(20deg) scale(0.62, 0.44); animation-timing-function: cubic-bezier(0.1, 0.6, 0.3, 1); }
   58% { transform: translateY(-175px) rotateX(900deg) scale(0.9); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5); }
   80% { transform: translateY(0) rotateX(1800deg) scale(1.1, 0.86); animation-timing-function: ease-out; }
   88% { transform: translateY(-24px) rotateX(1800deg) scale(0.97, 1.04); animation-timing-function: ease-in; }
