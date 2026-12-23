@@ -187,54 +187,108 @@ function Medal() {
   );
 }
 
-/** The streak scene: a big flame bursts in, the chunky number rolls up from the old streak to the new one,
-    then the week row fills today's circle. */
+const SPARKS = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
+const FLAME_OUT ="M12 1.5c1.2 3.8 6 6 6 11.5a6 6 0 0 1-12 0c0-2.4 1.2-4 2.4-5.3.3 1.9 1.4 3.1 2.6 3.6C10.3 8 10.8 4.6 12 1.5z";
+const FLAME_MID = "M12 6c.9 2.6 4 4.3 4 8a4 4 0 0 1-8 0c0-1.7.9-2.9 1.7-3.8.3 1.3 1 2.1 1.8 2.5-.3-2.5.1-4.7.5-6.7z";
+const FLAME_IN = "M12 21.5a2.8 2.8 0 0 1-2.8-2.8c0-1.5 1-2.4 1.8-3.4.4.9 1 1.4 1.7 1.7.7.3 1.1.9 1.1 1.7a2.8 2.8 0 0 1-1.8 2.8z";
+
+/** Embers drifting up the whole screen behind the streak scene (positions from the index, so no randomness in render) */
+function Embers() {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      {Array.from({ length: 34 }, (_, i) => (
+        <span
+          key={i}
+          className="absolute -bottom-4 block animate-[speck-up_var(--d)_var(--w)_linear_infinite] rounded-full opacity-0"
+          style={{ left: `${(i * 41) % 100}%`, width: 3 + (i % 4) * 2, height: 3 + (i % 4) * 2, background: i % 3 ? "#FFB566" : "#FFE08A", boxShadow: `0 0 ${8 + (i % 4) * 4}px ${i % 2 ? "#FF8319" : "#FFC94D"}`, "--d": `${5 + (i % 7)}s`, "--w": `${0.4 + (i % 9) * 0.45}s` } as React.CSSProperties}
+        />
+      ))}
+    </span>
+  );
+}
+
+/** The streak scene, ~3 s: a flash and shockwave, the MeditSkill orb ignites inside a turning gold halo and grows a
+    three-layer flame; the 3D number rolls from the old streak to the new one and lands with a punch and sparks;
+    the week row pops in day by day and today's circle becomes a little orb. Embers drift up throughout. */
 function StreakScene({ from, to, week, t }: { from: number; to: number; week: Week; t: FxText }) {
   return (
     <>
+      <Embers />
+      <span aria-hidden="true" className="pointer-events-none fixed inset-0 animate-[fx-flash_0.9s_0.25s_ease-out_both] bg-[radial-gradient(circle_at_50%_35%,#FFF4E6,rgb(255_138_31/.5)_35%,transparent_70%)]" />
+      <span aria-hidden="true" className="pointer-events-none absolute top-[30%] left-1/2 -z-10 size-[min(900px,180vw)] -translate-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(255_131_25/.35),rgb(255_131_25/.08)_55%,transparent)]" />
+
       <span className="relative isolate grid place-items-center">
         <Rays />
-        {/* The MeditSkill orb (lit from the centre, like the logo) ignites, sends rings out, and carries the flame */}
-        <span aria-hidden="true" className="relative grid size-32 place-items-center sm:size-40">
-          <span className="absolute inset-0 animate-[ring-out_2s_1s_ease-out_infinite] rounded-full border-2 border-[#FF8319] opacity-0" />
-          <span className="absolute inset-0 animate-[ring-out_2s_2s_ease-out_infinite] rounded-full border-2 border-[#FFC94D] opacity-0" />
-          <span className="absolute inset-0 animate-[orb-ignite_1.1s_0.1s_cubic-bezier(.2,.7,.2,1)_backwards] rounded-full bg-[radial-gradient(circle,#FFF4E6_0%,#FFB566_38%,#FF8A1F_74%,#F57C00_100%)] shadow-[0_0_80px_-6px_#FF8319]">
-            <span className="absolute inset-0 animate-[orb-breathe_3s_1.2s_ease-in-out_infinite] rounded-full bg-[radial-gradient(circle,rgb(255_255_255/.55),transparent_55%)]" />
+        <span aria-hidden="true" className="relative grid size-40 place-items-center sm:size-48">
+          {/* shockwave, then slow pulses */}
+          <span className="absolute inset-0 animate-[ring-out_1s_0.3s_ease-out_both] rounded-full border-4 border-white/80" />
+          <span className="absolute inset-0 animate-[ring-out_1.2s_0.45s_ease-out_both] rounded-full border-2 border-[#FFC94D]" />
+          <span className="absolute inset-0 animate-[ring-out_2.4s_2s_ease-out_infinite] rounded-full border-2 border-[#FF8319] opacity-0" />
+          {/* gold halo turning round the orb */}
+          <span className="absolute -inset-3 animate-[fx-fade_0.6s_0.6s_backwards,orbit_5s_linear_infinite] rounded-full bg-[conic-gradient(from_0deg,transparent_0_55%,#FFC94D_75%,#FFF4E6_80%,transparent_95%)] [mask-image:radial-gradient(closest-side,transparent_88%,#000_90%,#000_100%)]" />
+          <span className="absolute -inset-3 rounded-full border border-[#FFC94D]/25" />
+          {/* the orb, lit from the centre like the logo */}
+          <span className="absolute inset-0 animate-[orb-ignite_1.1s_0.1s_cubic-bezier(.2,.7,.2,1)_backwards] rounded-full bg-[radial-gradient(circle,#FFF4E6_0%,#FFB566_38%,#FF8A1F_74%,#F57C00_100%)] shadow-[0_0_120px_-10px_#FF8319,inset_0_-14px_30px_rgb(180_70_0/.45)]">
+            <span className="absolute inset-0 animate-[orb-breathe_3s_1.2s_ease-in-out_infinite] rounded-full bg-[radial-gradient(circle,rgb(255_255_255/.6),transparent_55%)]" />
           </span>
-          <svg viewBox="0 0 24 24" className="relative size-14 animate-[flame-burst_0.9s_0.7s_cubic-bezier(.2,.7,.2,1.3)_backwards] sm:size-16">
-            <g className="origin-bottom animate-[flame-flicker_1.4s_1.6s_ease-in-out_infinite]">
-              <path d="M12 2c1 3.5 5 5.6 5 10.5A5 5 0 0 1 7 12.5c0-2 1-3.4 2-4.5.3 1.6 1.2 2.6 2.2 3C10.6 8.3 11 5 12 2z" fill="#E86A05" />
-              <path d="M12 21a3 3 0 0 1-3-3c0-1.6 1.2-2.5 2-3.6.4 1 1.1 1.5 1.8 1.8.7.3 1.2 1 1.2 1.8a3 3 0 0 1-2 3z" fill="#FFF4E6" />
-            </g>
+          {/* lens flare */}
+          <span className="absolute top-1/2 left-1/2 h-[3px] w-[260%] animate-[fx-flare_1.4s_0.35s_cubic-bezier(.2,.7,.2,1)_both] rounded-full bg-[linear-gradient(90deg,transparent,rgb(255_244_230/.9),transparent)] blur-[1px]" />
+          {/* three flame layers, each flickering at its own pace */}
+          <svg viewBox="0 0 24 24" className="relative size-24 animate-[flame-burst_1s_0.75s_cubic-bezier(.2,.7,.2,1.3)_backwards] overflow-visible drop-shadow-[0_0_18px_rgb(255_244_230/.8)] sm:size-28">
+            <path d={FLAME_OUT} fill="#E25A00" className="origin-bottom animate-[flame-flicker_1.6s_1.7s_ease-in-out_infinite] [transform-box:fill-box]" />
+            <path d={FLAME_MID} fill="#FF9A2E" className="origin-bottom animate-[flame-flicker_1.1s_1.8s_ease-in-out_infinite_reverse] [transform-box:fill-box]" />
+            <path d={FLAME_IN} fill="#FFF4E6" className="origin-bottom animate-[flame-flicker_0.8s_1.9s_ease-in-out_infinite] [transform-box:fill-box]" />
           </svg>
         </span>
       </span>
+
       {/* A p, not an h2: dark pages paint every h2 with the gradient text, which would hide the outlined number */}
-      <p id="fx-title" className="grid justify-items-center text-[#FF9A2E]">
+      <p id="fx-title" className="-mt-2 grid justify-items-center text-[#FF9A2E]">
         <span className="sr-only">{to} </span>
-        {/* Old number above the new one; the column slides up one line */}
-        <span aria-hidden="true" className="block h-[1.1em] overflow-hidden font-display text-[clamp(110px,22vw,170px)] leading-[1.1] font-black tabular-nums [paint-order:stroke_fill] [-webkit-text-stroke:12px_#FFC94D]">
-          <span className="flex animate-[num-roll_0.8s_1s_cubic-bezier(.3,1.5,.5,1)_both] flex-col">
-            <span>{from}</span>
-            <span>{to}</span>
+        <span aria-hidden="true" className="relative animate-[num-punch_0.5s_1.75s_cubic-bezier(.2,.7,.2,1.6)_backwards]">
+          {/* Old number above the new one; the column slides up one line, then lands with a punch and sparks */}
+          <span className="block h-[1.1em] overflow-hidden font-display text-[clamp(120px,24vw,190px)] leading-[1.1] font-black tabular-nums [paint-order:stroke_fill] [-webkit-text-stroke:14px_#FFC94D] [filter:drop-shadow(0_7px_0_#B04A00)_drop-shadow(0_22px_36px_rgb(255_131_25/.5))]">
+            <span className="flex animate-[num-roll_0.8s_1s_cubic-bezier(.3,1.5,.5,1)_both] flex-col">
+              <span>{from}</span>
+              <span>{to}</span>
+            </span>
           </span>
+          {SPARKS.map((deg) => (
+            <span
+              key={deg}
+              className="absolute top-1/2 left-1/2 -mt-1.5 -ml-1.5 size-3 animate-[spark-fly_0.9s_1.75s_ease-out_forwards] rounded-full bg-[#FFE08A] opacity-0 shadow-[0_0_12px_#FF8319]"
+              style={{ "--dx": `${Math.round(Math.cos((deg * Math.PI) / 180) * 130)}px`, "--dy": `${Math.round(Math.sin((deg * Math.PI) / 180) * 90)}px` } as React.CSSProperties}
+            />
+          ))}
         </span>
-        <span className="fx-step text-[clamp(28px,5vw,40px)] leading-tight font-bold [--at:1.5s]">{t.streakTitle}</span>
+        <span className="mt-1 animate-[word-in_0.9s_1.55s_cubic-bezier(.2,.7,.2,1)_backwards] text-[clamp(30px,5.5vw,46px)] leading-tight font-bold tracking-wide text-[#FFC94D] drop-shadow-[0_0_18px_rgb(255_131_25/.6)]">{t.streakTitle}</span>
       </p>
-      <ol className="fx-step mt-2 flex gap-2 rounded-2xl border border-line bg-white/[.04] p-3 sm:gap-3 sm:p-4 [--at:1.8s]">
+
+      <ol className="fx-step mt-3 flex gap-2 rounded-3xl border border-white/10 bg-white/[.05] p-3.5 shadow-[0_20px_60px_-30px_#FF8319] backdrop-blur-sm sm:gap-3.5 sm:p-5 [--at:1.9s]">
         {week.map((d, i) => {
           const today = i === week.length - 1;
           return (
             <li key={i} className="grid justify-items-center gap-1.5">
-              <span className={`text-xs ${today ? "font-semibold text-[#FDA85A]" : "text-soft"}`}>{d.label}</span>
-              <span className={`grid size-9 place-items-center rounded-full text-sm font-bold sm:size-10 ${d.on ? `bg-[linear-gradient(160deg,#FFBA77,#FF8319)] text-[#2a1600] ${today ? "fx-pop shadow-[0_0_20px_-2px_#FF8319] [--at:2.3s]" : ""}` : "bg-white/10"}`}>
-                {d.on ? "✓" : ""}
+              <span className={`text-xs ${today ? "font-bold text-[#FFC94D]" : "text-soft"}`}>{d.label}</span>
+              <span className="fx-pop relative grid size-9 place-items-center sm:size-11" style={{ "--at": `${today ? 2.75 : 2.05 + i * 0.08}s` } as React.CSSProperties}>
+                {today && d.on && <span aria-hidden="true" className="absolute inset-0 animate-[ring-out_1.6s_2.9s_ease-out_infinite] rounded-full border-2 border-[#FFC94D] opacity-0" />}
+                <span
+                  className={`grid size-full place-items-center rounded-full text-sm font-black ${
+                    today && d.on
+                      ? "bg-[radial-gradient(circle,#FFF4E6_0%,#FFB566_38%,#FF8A1F_74%,#F57C00_100%)] text-[#7a2e00] shadow-[0_0_26px_-2px_#FF8319]"
+                      : d.on
+                        ? "bg-[linear-gradient(160deg,#FFBA77,#FF8319)] text-[#2a1600]"
+                        : "bg-white/10"
+                  }`}
+                >
+                  {d.on ? "✓" : ""}
+                </span>
               </span>
             </li>
           );
         })}
       </ol>
-      <p className="fx-step text-lg text-soft [--at:2.6s]">{t.keepGoing}</p>
+      <p className="fx-step text-lg text-soft [--at:3.1s]">{t.keepGoing}</p>
     </>
   );
 }
@@ -252,7 +306,7 @@ function Celebration({ scene, week, t, onClose }: { scene: Scene; week: Week; t:
       aria-labelledby="fx-title"
       className="fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden bg-transparent p-0 text-ink backdrop:bg-[#070b24]/90 backdrop:backdrop-blur-md"
     >
-      <Confetti />
+      {scene.kind !== "streak" && <Confetti />}
       <div className="relative grid min-h-full place-items-center content-center gap-4 p-6 text-center">
         {scene.kind === "streak" ? (
           <StreakScene from={scene.from} to={scene.to} week={week} t={t} />
@@ -282,8 +336,8 @@ function Celebration({ scene, week, t, onClose }: { scene: Scene; week: Week; t:
             <p className="fx-step text-2xl font-semibold [--at:1.3s]">{scene.label}</p>
           </>
         )}
-        <form method="dialog" className="fx-step mt-4 [--at:3s]">
-          <button autoFocus className="btn-primary min-w-52 text-lg">{t.next}</button>
+        <form method="dialog" className="fx-step mt-4 [--at:3.3s]">
+          <button autoFocus className="btn-primary min-h-13 min-w-60 rounded-2xl text-lg shadow-[0_14px_40px_-12px_#FF8319]">{t.next}</button>
         </form>
       </div>
     </dialog>
