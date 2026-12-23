@@ -21,7 +21,7 @@ const T = dict({
     todayTitle: "ภารกิจวันนี้",
     undo: "ยกเลิก (ยังไม่ได้ทำ)", done: "ทำแล้ว", completed: "สำเร็จแล้ว", breath: "ไปฝึกหายใจ", play: "ไปเล่นเกม",
     bonus: "ครบ 3 ภารกิจแล้ว รับโบนัส +2 ดาว เก่งมาก!",
-    goal: "เป้าหมายวันนี้", great: "เก่งมาก!", allDone: "ทำครบ 3 ภารกิจวันนี้แล้ว", bonusStars: "+2 ดาวโบนัส", streakN: (n: number) => `ไฟติดต่อเนื่อง ${n} วัน`, streakTitle: "วันต่อเนื่อง!", keepGoing: "ทำภารกิจทุกวัน อย่าให้ไฟดับนะ", newBadge: "ได้เหรียญใหม่!", next: "ไปต่อเลย",
+    goal: "เป้าหมายวันนี้", great: "เก่งมาก!", allDone: "ทำครบ 3 ภารกิจวันนี้แล้ว", bonusStars: "+2 ดาวโบนัส", streakTitle: "วันต่อเนื่อง!", keepGoing: "ทำภารกิจทุกวัน อย่าให้ไฟดับนะ", newBadge: "ได้เหรียญใหม่!", next: "ไปต่อเลย",
     week: "7 วันล่าสุด", badges: "เหรียญรางวัล", got: "ได้แล้ว", notYet: "ยังไม่ได้",
   },
   en: {
@@ -33,7 +33,7 @@ const T = dict({
     todayTitle: "Today's missions",
     undo: "Undo (not done yet)", done: "Done", completed: "Completed", breath: "Go breathe", play: "Go play",
     bonus: "All 3 missions done: +2 bonus stars. Great job!",
-    goal: "Today's goal", great: "Amazing!", allDone: "All 3 missions done today", bonusStars: "+2 bonus stars", streakN: (n: number) => `${n}-day streak`, streakTitle: "day streak!", keepGoing: "Do a mission every day to keep the flame alive", newBadge: "New badge!", next: "Continue",
+    goal: "Today's goal", great: "Amazing!", allDone: "All 3 missions done today", bonusStars: "+2 bonus stars", streakTitle: "day streak!", keepGoing: "Do a mission every day to keep the flame alive", newBadge: "New badge!", next: "Continue",
     week: "Last 7 days", badges: "Badges", got: "Earned", notYet: "Not yet earned",
   },
   zh: {
@@ -45,7 +45,7 @@ const T = dict({
     todayTitle: "今日任务",
     undo: "取消（还没做）", done: "已完成", completed: "已完成", breath: "去练呼吸", play: "去玩游戏",
     bonus: "3 个任务全部完成，奖励 +2 颗星，太棒了！",
-    goal: "今日目标", great: "太棒了！", allDone: "今天的 3 个任务全部完成", bonusStars: "+2 颗奖励星", streakN: (n: number) => `连续 ${n} 天`, streakTitle: "天连续！", keepGoing: "每天完成任务，别让火焰熄灭", newBadge: "获得新奖章！", next: "继续",
+    goal: "今日目标", great: "太棒了！", allDone: "今天的 3 个任务全部完成", bonusStars: "+2 颗奖励星", streakTitle: "天连续！", keepGoing: "每天完成任务，别让火焰熄灭", newBadge: "获得新奖章！", next: "继续",
     week: "最近 7 天", badges: "奖章", got: "已获得", notYet: "未获得",
   },
 });
@@ -218,7 +218,7 @@ export default async function MissionsPage({ searchParams }: PageProps<"/[lang]/
 
       <MissionFx childId={current.id} day={today.day} done={today.done} badges={gotBadges} streak={streak}
         week={week.map((d) => ({ label: DOW[l][new Date(`${d.day}T00:00:00Z`).getUTCDay()], on: d.done.length > 0 }))}
-        t={{ great: t.great, allDone: t.allDone, bonus: t.bonusStars, streak: t.streakN(streak), streakTitle: t.streakTitle, keepGoing: t.keepGoing, newBadge: t.newBadge, next: t.next }}
+        t={{ great: t.great, allDone: t.allDone, bonus: t.bonusStars, streakTitle: t.streakTitle, keepGoing: t.keepGoing, newBadge: t.newBadge, next: t.next }}
       />
     </>
   );

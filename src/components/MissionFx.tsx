@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 
-export type FxText = { great: string; allDone: string; bonus: string; streak: string; streakTitle: string; keepGoing: string; newBadge: string; next: string };
+export type FxText = { great: string; allDone: string; bonus: string; streakTitle: string; keepGoing: string; newBadge: string; next: string };
 type Scene = { kind: "streak"; from: number; to: number } | { kind: "done" } | { kind: "badge"; id: string; label: string };
 type Week = { label: string; on: boolean }[];
 type Props = { childId: string; day: string; done: string[]; badges: { id: string; label: string }[]; streak: number; week: Week; t: FxText };
@@ -88,56 +88,18 @@ function popCard(code: string) {
 
 const COLORS = ["#FFC94D", "#FF8319", "#FDA85A", "#A5B4FF", "#FFFFFF", "#7BE0B0"];
 
-function Confetti() {
+/** `at`: seconds to hold the confetti back, so it bursts when the scene reveals its prize */
+function Confetti({ at = 0 }: { at?: number }) {
   return (
     <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
       {Array.from({ length: 48 }, (_, i) => (
         <span
           key={i}
           className="absolute -top-6 block h-3.5 w-2 animate-[confetti-fall_var(--d)_var(--w)_ease-in_forwards] rounded-[2px] opacity-0"
-          style={{ left: `${(i * 37) % 100}%`, background: COLORS[i % COLORS.length], "--d": `${2.4 + (i % 5) * 0.35}s`, "--w": `${(i < 24 ? 0.9 : 1.7) + (i % 6) * 0.09}s`, "--x": `${((i * 29) % 120) - 60}px`, "--r": `${360 + ((i * 53) % 540)}deg` } as React.CSSProperties}
+          style={{ left: `${(i * 37) % 100}%`, background: COLORS[i % COLORS.length], "--d": `${2.4 + (i % 5) * 0.35}s`, "--w": `${at + (i < 24 ? 0 : 0.6) + (i % 6) * 0.09}s`, "--x": `${((i * 29) % 120) - 60}px`, "--r": `${360 + ((i * 53) % 540)}deg` } as React.CSSProperties}
         />
       ))}
     </span>
-  );
-}
-
-/** MeditSkill's own mascot: the orange orb from the logo, with a face and arms. The scene: falls in and squashes,
-    blinks, turns happy and jumps three times with arms up, then keeps breathing and waving until closed. */
-function Mascot() {
-  return (
-    <svg viewBox="0 0 200 200" className="m-body size-44 overflow-visible sm:size-56" aria-hidden="true">
-      <defs>
-        <radialGradient id="m-orb" cx="38%" cy="32%" r="70%">
-          <stop offset="0" stopColor="#FFF3E4" />
-          <stop offset=".45" stopColor="#FDA85A" />
-          <stop offset="1" stopColor="#E86A05" />
-        </radialGradient>
-      </defs>
-      <ellipse cx="100" cy="186" rx="52" ry="8" fill="#000" opacity=".25" className="m-shadow" />
-      <g className="m-arm-l">
-        <path d="M42 112 Q18 104 14 82" stroke="#F27A12" strokeWidth="11" strokeLinecap="round" fill="none" />
-      </g>
-      <g className="m-arm-r">
-        <path d="M158 112 Q182 104 186 82" stroke="#F27A12" strokeWidth="11" strokeLinecap="round" fill="none" />
-      </g>
-      <circle cx="100" cy="108" r="66" fill="url(#m-orb)" />
-      <ellipse cx="76" cy="74" rx="18" ry="11" fill="#fff" opacity=".45" transform="rotate(-25 76 74)" />
-      <g className="m-eyes-open">
-        <ellipse cx="78" cy="104" rx="8" ry="11" fill="#2a1600" />
-        <ellipse cx="122" cy="104" rx="8" ry="11" fill="#2a1600" />
-        <circle cx="81" cy="99" r="3" fill="#fff" />
-        <circle cx="125" cy="99" r="3" fill="#fff" />
-      </g>
-      <g className="m-eyes-happy" stroke="#2a1600" strokeWidth="6" strokeLinecap="round" fill="none">
-        <path d="M68 106 Q78 92 88 106" />
-        <path d="M112 106 Q122 92 132 106" />
-      </g>
-      <ellipse cx="62" cy="124" rx="9" ry="5" fill="#FF6B6B" opacity=".45" />
-      <ellipse cx="138" cy="124" rx="9" ry="5" fill="#FF6B6B" opacity=".45" />
-      <path d="M86 126 Q100 146 114 126 Z" fill="#2a1600" />
-      <path d="M93 134 Q100 140 107 134" stroke="#FF6B6B" strokeWidth="5" strokeLinecap="round" fill="none" />
-    </svg>
   );
 }
 
@@ -346,6 +308,48 @@ function StreakScene({ from, to, week, t }: { from: number; to: number; week: We
   );
 }
 
+const ORB_GREY = "bg-[radial-gradient(circle_at_40%_35%,#F4F5F7_0%,#C9CDD5_40%,#8E949F_78%,#5F6570_100%)]";
+const ORB_LIT = "bg-[radial-gradient(circle,#FFF4E6_0%,#FFB566_38%,#FF8A1F_74%,#F57C00_100%)]";
+
+/** All three missions done (~3.3 s), plain like the streak scene: three grey orbs (one per mission) pop up in a row,
+    light up orange one by one with a tick, then rush together into one big lit orb with a soft bloom; the
+    message, the two bonus stars and the button follow. */
+function DoneScene({ t }: { t: FxText }) {
+  return (
+    <>
+      <span aria-hidden="true" className="relative grid h-40 w-72 place-items-center sm:h-48">
+        <span className="absolute top-1/2 left-1/2 size-[26rem] -translate-1/2 animate-[th-glow_1.3s_1.9s_cubic-bezier(.2,.7,.2,1)_backwards] rounded-full bg-[radial-gradient(closest-side,rgb(255_196_140/.45),rgb(255_138_31/.28)_55%,transparent)]" />
+        {[-1, 0, 1].map((k, i) => (
+          <span key={k} className="dn-orb absolute grid size-16 place-items-center sm:size-20" style={{ "--x": `${k * 92}px`, "--i": i } as React.CSSProperties}>
+            <span className={`absolute inset-0 rounded-full ${ORB_GREY}`} />
+            <span className={`dn-lit absolute inset-0 rounded-full ${ORB_LIT} shadow-[0_0_30px_-6px_#FF8319]`} />
+            <span className="dn-check relative grid size-full place-items-center text-white">
+              <Check className="size-[50%]" />
+            </span>
+          </span>
+        ))}
+        <span className="absolute size-36 animate-[ring-out_1.2s_1.95s_ease-out] rounded-full border-2 border-[#FFB566] opacity-0 sm:size-44" />
+        <span className={`dn-big absolute grid size-36 place-items-center rounded-full sm:size-44 ${ORB_LIT} shadow-[0_0_80px_-10px_#FF8319]`}>
+          <span className="absolute top-[14%] left-[22%] h-[16%] w-[26%] -rotate-[25deg] rounded-full bg-white/45 blur-[1px]" />
+          <span className="fx-pop grid size-full place-items-center text-white [--at:2.15s]">
+            <Check className="size-[46%] drop-shadow-[0_2px_0_rgb(180_70_0/.45)]" />
+          </span>
+        </span>
+      </span>
+      <h2 id="fx-title" className="fx-step text-[clamp(36px,7vw,60px)] leading-tight font-bold [--at:2.25s]">{t.great}</h2>
+      <p className="fx-step text-xl font-semibold [--at:2.45s]">{t.allDone}</p>
+      <p className="flex items-center gap-2 font-display text-2xl font-bold text-[#FFC94D]" aria-label={t.bonus}>
+        {[2.7, 2.85].map((at) => (
+          <span key={at} aria-hidden="true" className="fx-pop text-3xl drop-shadow-[0_0_12px_#FF8319]" style={{ "--at": `${at}s` } as React.CSSProperties}>
+            ★
+          </span>
+        ))}
+        <span aria-hidden="true" className="fx-step [--at:3s]">{t.bonus}</span>
+      </p>
+    </>
+  );
+}
+
 function Celebration({ scene, week, t, onClose }: { scene: Scene; week: Week; t: FxText; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -359,26 +363,12 @@ function Celebration({ scene, week, t, onClose }: { scene: Scene; week: Week; t:
       aria-labelledby="fx-title"
       className={`fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden bg-transparent p-0 text-ink ${scene.kind === "streak" ? "backdrop:bg-[#0a0f2e]" : "backdrop:bg-[#070b24]/90 backdrop:backdrop-blur-md"}`}
     >
-      {scene.kind !== "streak" && <Confetti />}
+      {scene.kind !== "streak" && <Confetti at={scene.kind === "done" ? 1.9 : 2.1} />}
       <div className="relative grid min-h-full place-items-center content-center gap-4 p-6 text-center">
         {scene.kind === "streak" ? (
           <StreakScene from={scene.from} to={scene.to} week={week} t={t} />
         ) : scene.kind === "done" ? (
-          <>
-            <span className="relative isolate grid place-items-center">
-              <Rays />
-              <Mascot />
-            </span>
-            <h2 id="fx-title" className="fx-step text-[clamp(40px,8vw,72px)] leading-tight font-bold [--at:1.2s]">{t.great}</h2>
-            <p className="fx-step text-xl font-semibold [--at:1.5s]">{t.allDone}</p>
-            <p className="flex items-center gap-2 font-display text-3xl font-bold text-[#FFC94D]" aria-label={t.bonus}>
-              {[1.9, 2.1, 2.3].map((at) => (
-                <span key={at} aria-hidden="true" className="fx-pop text-4xl drop-shadow-[0_0_14px_#FF8319]" style={{ "--at": `${at}s` } as React.CSSProperties}>★</span>
-              ))}
-              <span aria-hidden="true" className="fx-step [--at:2.5s]">{t.bonus}</span>
-            </p>
-            <p className="fx-step rounded-full border border-[#FDA85A]/50 bg-[#FDA85A]/10 px-5 py-2 font-semibold text-[#FDA85A] [--at:2.8s]">🔥 {t.streak}</p>
-          </>
+          <DoneScene t={t} />
         ) : (
           <>
             {/* The mystery badge pops up, flicks itself into the air like a coin and flips over and over; it lands

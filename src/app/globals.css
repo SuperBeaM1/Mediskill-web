@@ -263,24 +263,16 @@ html:has(dialog[open]) { overflow: hidden; }
 @keyframes coin-shadow { 0%, 25% { opacity: 0; scale: 0.5; } 58% { opacity: 0.15; scale: 0.3; } 80% { opacity: 0.6; scale: 1.15; } 100% { opacity: 0.45; scale: 1; } }
 @keyframes fx-hide { to { opacity: 0; } }
 @keyframes coin-flash { 0% { opacity: 0; transform: scale(0.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.4); } }
-/* Mascot: fall + squash (0–0.9s), three happy jumps (1–2.8s), then breathe forever; arms cheer with the jumps */
-.m-body { transform-origin: 50% 95%; animation: m-drop 0.9s cubic-bezier(0.5, 0, 0.6, 1.4) backwards, m-jump 0.6s 1s 3 ease-in-out, m-idle 3s 2.8s ease-in-out infinite; }
-@keyframes m-drop { 0% { transform: translateY(-80vh); } 70% { transform: translateY(0) scale(1.18, 0.8); } 85% { transform: scale(0.94, 1.06); } 100% { transform: none; } }
-@keyframes m-jump { 0%, 100% { transform: none; } 15% { transform: scale(1.1, 0.88); } 50% { transform: translateY(-46px) scale(0.94, 1.08); } 85% { transform: scale(1.08, 0.92); } }
-@keyframes m-idle { 0%, 100% { transform: none; } 50% { transform: translateY(-6px) scale(1.02, 0.98); } }
-.m-eyes-open { transform-origin: 50% 104px; animation: m-blink 0.25s 0.5s 2, m-hide 0s 1s forwards; }
-.m-eyes-happy { opacity: 0; animation: m-show 0s 1s forwards; }
-@keyframes m-blink { 50% { transform: scaleY(0.1); } }
-@keyframes m-hide { to { opacity: 0; } }
-@keyframes m-show { to { opacity: 1; } }
-.m-arm-l { transform-origin: 42px 112px; animation: m-cheer-l 0.6s 1s 3 ease-in-out, m-wave-l 1.6s 2.8s ease-in-out infinite; }
-.m-arm-r { transform-origin: 158px 112px; animation: m-cheer-r 0.6s 1s 3 ease-in-out, m-wave-r 1.6s 2.8s ease-in-out infinite; }
-@keyframes m-cheer-l { 50% { transform: rotate(28deg); } }
-@keyframes m-cheer-r { 50% { transform: rotate(-28deg); } }
-@keyframes m-wave-l { 50% { transform: rotate(12deg); } }
-@keyframes m-wave-r { 50% { transform: rotate(-12deg); } }
-.m-shadow { transform-origin: 100px 186px; animation: m-shadow 0.6s 1s 3 ease-in-out; }
-@keyframes m-shadow { 50% { transform: scale(0.6); opacity: 0.12; } }
+/* All-done scene: three mission orbs pop up in a row (--i), light up one by one with a tick, then rush to the
+   centre and vanish into the big orb (dn-big) at 1.9 s. With reduced motion only the big orb shows. */
+.dn-orb { transform: translateX(var(--x)); animation: dn-in 0.5s calc(0.15s + var(--i) * 0.25s) cubic-bezier(0.3, 1.6, 0.5, 1) backwards, dn-merge 0.4s 1.5s cubic-bezier(0.6, 0, 0.9, 0.4) forwards; }
+@keyframes dn-in { from { opacity: 0; transform: translateX(var(--x)) translateY(40px) scale(0.3); } }
+@keyframes dn-merge { to { opacity: 0; transform: translateX(0) scale(0.5); } }
+.dn-lit { animation: th-lit 0.6s calc(0.65s + var(--i) * 0.25s) ease-out backwards; }
+.dn-check { animation: fx-pop 0.5s calc(0.75s + var(--i) * 0.25s) cubic-bezier(0.2, 0.7, 0.2, 1.6) backwards; }
+.dn-big { animation: dn-big 0.8s 1.85s cubic-bezier(0.3, 1.5, 0.5, 1) backwards; }
+@keyframes dn-big { from { opacity: 0; transform: scale(0.3); } }
+@media (prefers-reduced-motion: reduce) { .dn-orb { display: none; } }
 /* Missions week strip: done days light up as flames one after another */
 .is-in .fire-in { animation: fx-pop 0.7s calc(0.3s + var(--i) * 0.12s) cubic-bezier(0.2, 0.7, 0.2, 1.5) backwards; }
 /* Streak scene (<MissionFx>): fade-ins, the soft glow that blooms as the orb lights, the number's bump on landing */
