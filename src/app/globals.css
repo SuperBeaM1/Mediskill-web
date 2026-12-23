@@ -232,6 +232,11 @@ html:has(dialog[open]) { overflow: hidden; }
 
 /* Privacy page: each topic's number box pops once as its card scrolls in */
 .is-in .pdpa-num { animation: num-pop 0.9s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1.4) backwards; }
+/* Missions streak tile (<StatTile>): a living flame, and the once-a-day burst when the streak grows */
+@keyframes flame-flicker { 0%, 100% { transform: scale(1) skewX(0); } 25% { transform: scale(1.07, 0.94) skewX(-4deg); } 50% { transform: scale(0.95, 1.08) skewX(3deg); } 75% { transform: scale(1.03, 0.97) skewX(-2deg); } }
+@keyframes flame-burst { 0% { transform: scale(0.3); filter: brightness(2.2); } 45% { transform: scale(1.7); } 70% { transform: scale(0.9); } 100% { transform: none; filter: none; } }
+@keyframes spark-fly { 0% { transform: translate(0, 0) scale(1); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(0.3); opacity: 0; } }
+@keyframes float-up { 0% { opacity: 0; transform: translateY(10px) scale(0.6); } 20% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-50px); } }
 @keyframes num-pop { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.15); box-shadow: 0 0 0 10px rgb(255 131 25 / 0.25); } }
 
 @layer components {

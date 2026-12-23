@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { APP_KICKER, ChildSwitcher, PageHead } from "@/components/ChildSwitcher";
+import { StatTile } from "@/components/StatTile";
 import { getFamily } from "@/lib/data";
 import { DOW, nowMs } from "@/lib/format";
 import { dict } from "@/lib/i18n";
@@ -15,7 +16,7 @@ const T = dict({
     noKids: "ยังไม่มีผู้เรียนในบัญชีนี้ เพิ่มได้ที่หน้าภาพรวม",
     of: (n: string) => `ภารกิจของ${n}`,
     sub: (s: number) => `ทำครบ 3 ภารกิจวันนี้ ได้ ${s} ดาว`,
-    streak: "วันต่อเนื่อง", today: "ดาววันนี้", total: "ดาวสะสม",
+    streak: "วันต่อเนื่อง", keep: "ทำภารกิจวันนี้ ให้ไฟติด!", today: "ดาววันนี้", total: "ดาวสะสม",
     todayTitle: "ภารกิจวันนี้",
     undo: "ยกเลิก (ยังไม่ได้ทำ)", done: "ทำแล้ว", completed: "สำเร็จแล้ว", breath: "ไปฝึกหายใจ", play: "ไปเล่นเกม",
     bonus: "ครบ 3 ภารกิจแล้ว รับโบนัส +2 ดาว เก่งมาก!",
@@ -26,7 +27,7 @@ const T = dict({
     noKids: "No learners on this account yet. Add one on the Overview page",
     of: (n: string) => `${n}'s missions`,
     sub: (s: number) => `Finish all 3 missions today to earn ${s} stars`,
-    streak: "Day streak", today: "Stars today", total: "Total stars",
+    streak: "Day streak", keep: "Do a mission to light it!", today: "Stars today", total: "Total stars",
     todayTitle: "Today's missions",
     undo: "Undo (not done yet)", done: "Done", completed: "Completed", breath: "Go breathe", play: "Go play",
     bonus: "All 3 missions done: +2 bonus stars. Great job!",
@@ -37,7 +38,7 @@ const T = dict({
     noKids: "此账户还没有学员，可在概览页添加",
     of: (n: string) => `${n} 的任务`,
     sub: (s: number) => `今天完成全部 3 个任务可获得 ${s} 颗星`,
-    streak: "连续天数", today: "今日星星", total: "累计星星",
+    streak: "连续天数", keep: "完成今日任务点亮火焰！", today: "今日星星", total: "累计星星",
     todayTitle: "今日任务",
     undo: "取消（还没做）", done: "已完成", completed: "已完成", breath: "去练呼吸", play: "去玩游戏",
     bonus: "3 个任务全部完成，奖励 +2 颗星，太棒了！",
@@ -106,21 +107,9 @@ export default async function MissionsPage({ searchParams }: PageProps<"/[lang]/
       </PageHead>
 
       <div className="reveal-group grid grid-cols-3 gap-3 sm:gap-5">
-        <div className="group grid justify-items-center gap-2 rounded-3xl border border-line bg-surface px-3 py-6 text-center shadow-[0_24px_60px_-34px_rgba(255,131,25,.7)] transition duration-300 hover:-translate-y-1 hover:border-[#FDA85A]/50 sm:py-8">
-          <span className="grid size-14 place-items-center rounded-2xl bg-[#FDA85A]/10 transition group-hover:scale-110"><Flame /></span>
-          <b className="text-gradient font-display text-[clamp(34px,6vw,64px)] leading-none font-bold tabular-nums">{streak}</b>
-          <span className="hint">{t.streak}</span>
-        </div>
-        <div className="group grid justify-items-center gap-2 rounded-3xl border border-line bg-surface px-3 py-6 text-center shadow-[0_24px_60px_-34px_rgba(255,131,25,.7)] transition duration-300 hover:-translate-y-1 hover:border-[#FDA85A]/50 sm:py-8">
-          <span className="grid size-14 place-items-center rounded-2xl bg-[#FFC94D]/10 transition group-hover:scale-110"><Star on className="size-8" /></span>
-          <b className="text-gradient font-display text-[clamp(34px,6vw,64px)] leading-none font-bold tabular-nums">{today.stars}</b>
-          <span className="hint">{t.today}</span>
-        </div>
-        <div className="group grid justify-items-center gap-2 rounded-3xl border border-line bg-surface px-3 py-6 text-center shadow-[0_24px_60px_-34px_rgba(255,131,25,.7)] transition duration-300 hover:-translate-y-1 hover:border-[#FDA85A]/50 sm:py-8">
-          <span className="grid size-14 place-items-center rounded-2xl bg-[#FFC94D]/10 transition group-hover:scale-110"><Star on className="size-8" /></span>
-          <b className="text-gradient font-display text-[clamp(34px,6vw,64px)] leading-none font-bold tabular-nums">{totalStars}</b>
-          <span className="hint">{t.total}</span>
-        </div>
+        <StatTile value={streak} label={t.streak} icon={<Flame />} flame lit={today.done.length > 0} note={today.done.length ? undefined : t.keep} partyId={current.id} day={today.day} />
+        <StatTile value={today.stars} label={t.today} icon={<Star on className="size-8" />} />
+        <StatTile value={totalStars} label={t.total} icon={<Star on className="size-8" />} />
       </div>
 
       <section className="reveal grid gap-4" aria-labelledby="h-today">
