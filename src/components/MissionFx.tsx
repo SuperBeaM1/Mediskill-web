@@ -2,19 +2,21 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export type FxText = { great: string; allDone: string; bonus: string; streak: string; newBadge: string; next: string };
-type Scene = { kind: "done" } | { kind: "badge"; label: string };
-type Props = { childId: string; day: string; done: string[]; badges: { id: string; label: string }[]; t: FxText };
+export type FxText = { great: string; allDone: string; bonus: string; streak: string; streakTitle: string; keepGoing: string; newBadge: string; next: string };
+type Scene = { kind: "streak"; from: number; to: number } | { kind: "done" } | { kind: "badge"; label: string };
+type Week = { label: string; on: boolean }[];
+type Props = { childId: string; day: string; done: string[]; badges: { id: string; label: string }[]; streak: number; week: Week; t: FxText };
 
 /** Missions page celebrations, Duolingo style. Compares what this device last saw (localStorage) with now:
-    a newly ticked mission pops and throws a star at the "stars today" tile; all 3 done plays the mascot scene;
+    a newly ticked mission pops and throws a star at the "stars today" tile; a longer streak plays the big rolling number;
+    all 3 done plays the mascot scene;
     a new badge gets its own reveal. The first visit on a device only records, so nothing old is celebrated. */
-export function MissionFx({ childId, day, done, badges, t }: Props) {
+export function MissionFx({ childId, day, done, badges, streak, week, t }: Props) {
   const [scenes, setScenes] = useState<Scene[]>([]);
 
   useEffect(() => {
     const key = `meditskill:missions-seen:${childId}`;
-    let prev: { day: string; done: string[]; badges: string[] } | null = null;
+    let prev: { day: string; done: string[]; badges: string[]; streak?: number } | null = null;
     try {
       prev = JSON.parse(localStorage.getItem(key) ?? "null");
     } catch {
@@ -23,13 +25,15 @@ export function MissionFx({ childId, day, done, badges, t }: Props) {
     const before = prev?.day === day ? prev.done : [];
     const fresh = prev ? done.filter((c) => !before.includes(c)) : [];
     const queue: Scene[] = [];
+    // Older snapshots have no streak: skip rather than celebrate a streak that may be old.
+    if (typeof prev?.streak === "number" && streak > prev.streak) queue.push({ kind: "streak", from: prev.streak, to: streak });
     if (prev && fresh.length && done.length === 3) queue.push({ kind: "done" });
     if (prev) for (const b of badges) if (!prev.badges.includes(b.id)) queue.push({ kind: "badge", label: b.label });
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     // Saved inside the timers, not right away: React's dev double-run of effects would otherwise see "nothing new".
     const save = () => {
       try {
-        localStorage.setItem(key, JSON.stringify({ day, done, badges: badges.map((b) => b.id) }));
+        localStorage.setItem(key, JSON.stringify({ day, done, badges: badges.map((b) => b.id), streak }));
       } catch {}
     };
     const a = setTimeout(() => {
@@ -41,11 +45,11 @@ export function MissionFx({ childId, day, done, badges, t }: Props) {
       clearTimeout(a);
       clearTimeout(b);
     };
-  }, [childId, day, done, badges]);
+  }, [childId, day, done, badges, streak]);
 
   const scene = scenes[0];
   if (!scene) return null;
-  return <Celebration key={scenes.length} scene={scene} t={t} onClose={() => setScenes((s) => s.slice(1))} />;
+  return <Celebration key={scenes.length} scene={scene} week={week} t={t} onClose={() => setScenes((s) => s.slice(1))} />;
 }
 
 /** The ticked card bounces and glows, then a star flies from it into the "stars today" tile. */
@@ -183,7 +187,59 @@ function Medal() {
   );
 }
 
-function Celebration({ scene, t, onClose }: { scene: Scene; t: FxText; onClose: () => void }) {
+/** The streak scene: a big flame bursts in, the chunky number rolls up from the old streak to the new one,
+    then the week row fills today's circle. */
+function StreakScene({ from, to, week, t }: { from: number; to: number; week: Week; t: FxText }) {
+  return (
+    <>
+      <span className="relative isolate grid place-items-center">
+        <Rays />
+        {/* The MeditSkill orb (lit from the centre, like the logo) ignites, sends rings out, and carries the flame */}
+        <span aria-hidden="true" className="relative grid size-32 place-items-center sm:size-40">
+          <span className="absolute inset-0 animate-[ring-out_2s_1s_ease-out_infinite] rounded-full border-2 border-[#FF8319] opacity-0" />
+          <span className="absolute inset-0 animate-[ring-out_2s_2s_ease-out_infinite] rounded-full border-2 border-[#FFC94D] opacity-0" />
+          <span className="absolute inset-0 animate-[orb-ignite_1.1s_0.1s_cubic-bezier(.2,.7,.2,1)_backwards] rounded-full bg-[radial-gradient(circle,#FFF4E6_0%,#FFB566_38%,#FF8A1F_74%,#F57C00_100%)] shadow-[0_0_80px_-6px_#FF8319]">
+            <span className="absolute inset-0 animate-[orb-breathe_3s_1.2s_ease-in-out_infinite] rounded-full bg-[radial-gradient(circle,rgb(255_255_255/.55),transparent_55%)]" />
+          </span>
+          <svg viewBox="0 0 24 24" className="relative size-14 animate-[flame-burst_0.9s_0.7s_cubic-bezier(.2,.7,.2,1.3)_backwards] sm:size-16">
+            <g className="origin-bottom animate-[flame-flicker_1.4s_1.6s_ease-in-out_infinite]">
+              <path d="M12 2c1 3.5 5 5.6 5 10.5A5 5 0 0 1 7 12.5c0-2 1-3.4 2-4.5.3 1.6 1.2 2.6 2.2 3C10.6 8.3 11 5 12 2z" fill="#E86A05" />
+              <path d="M12 21a3 3 0 0 1-3-3c0-1.6 1.2-2.5 2-3.6.4 1 1.1 1.5 1.8 1.8.7.3 1.2 1 1.2 1.8a3 3 0 0 1-2 3z" fill="#FFF4E6" />
+            </g>
+          </svg>
+        </span>
+      </span>
+      {/* A p, not an h2: dark pages paint every h2 with the gradient text, which would hide the outlined number */}
+      <p id="fx-title" className="grid justify-items-center text-[#FF9A2E]">
+        <span className="sr-only">{to} </span>
+        {/* Old number above the new one; the column slides up one line */}
+        <span aria-hidden="true" className="block h-[1.1em] overflow-hidden font-display text-[clamp(110px,22vw,170px)] leading-[1.1] font-black tabular-nums [paint-order:stroke_fill] [-webkit-text-stroke:12px_#FFC94D]">
+          <span className="flex animate-[num-roll_0.8s_1s_cubic-bezier(.3,1.5,.5,1)_both] flex-col">
+            <span>{from}</span>
+            <span>{to}</span>
+          </span>
+        </span>
+        <span className="fx-step text-[clamp(28px,5vw,40px)] leading-tight font-bold [--at:1.5s]">{t.streakTitle}</span>
+      </p>
+      <ol className="fx-step mt-2 flex gap-2 rounded-2xl border border-line bg-white/[.04] p-3 sm:gap-3 sm:p-4 [--at:1.8s]">
+        {week.map((d, i) => {
+          const today = i === week.length - 1;
+          return (
+            <li key={i} className="grid justify-items-center gap-1.5">
+              <span className={`text-xs ${today ? "font-semibold text-[#FDA85A]" : "text-soft"}`}>{d.label}</span>
+              <span className={`grid size-9 place-items-center rounded-full text-sm font-bold sm:size-10 ${d.on ? `bg-[linear-gradient(160deg,#FFBA77,#FF8319)] text-[#2a1600] ${today ? "fx-pop shadow-[0_0_20px_-2px_#FF8319] [--at:2.3s]" : ""}` : "bg-white/10"}`}>
+                {d.on ? "✓" : ""}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="fx-step text-lg text-soft [--at:2.6s]">{t.keepGoing}</p>
+    </>
+  );
+}
+
+function Celebration({ scene, week, t, onClose }: { scene: Scene; week: Week; t: FxText; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -198,7 +254,9 @@ function Celebration({ scene, t, onClose }: { scene: Scene; t: FxText; onClose: 
     >
       <Confetti />
       <div className="relative grid min-h-full place-items-center content-center gap-4 p-6 text-center">
-        {scene.kind === "done" ? (
+        {scene.kind === "streak" ? (
+          <StreakScene from={scene.from} to={scene.to} week={week} t={t} />
+        ) : scene.kind === "done" ? (
           <>
             <span className="relative isolate grid place-items-center">
               <Rays />

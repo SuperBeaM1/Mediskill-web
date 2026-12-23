@@ -265,6 +265,8 @@ html:has(dialog[open]) { overflow: hidden; }
 @keyframes m-shadow { 50% { transform: scale(0.6); opacity: 0.12; } }
 /* Missions week strip: done days light up as flames one after another */
 .is-in .fire-in { animation: fx-pop 0.7s calc(0.3s + var(--i) * 0.12s) cubic-bezier(0.2, 0.7, 0.2, 1.5) backwards; }
+/* Streak scene: the number column (old above new) slides up one line */
+@keyframes num-roll { from { transform: translateY(0); } to { transform: translateY(-50%); } }
 @keyframes num-pop { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.15); box-shadow: 0 0 0 10px rgb(255 131 25 / 0.25); } }
 
 @layer components {
