@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { APP_KICKER, ChildSwitcher, PageHead } from "@/components/ChildSwitcher";
+import { MissionFx } from "@/components/MissionFx";
 import { StatTile } from "@/components/StatTile";
 import { getFamily } from "@/lib/data";
 import { DOW, nowMs } from "@/lib/format";
@@ -20,6 +21,7 @@ const T = dict({
     todayTitle: "ภารกิจวันนี้",
     undo: "ยกเลิก (ยังไม่ได้ทำ)", done: "ทำแล้ว", completed: "สำเร็จแล้ว", breath: "ไปฝึกหายใจ", play: "ไปเล่นเกม",
     bonus: "ครบ 3 ภารกิจแล้ว รับโบนัส +2 ดาว เก่งมาก!",
+    goal: "เป้าหมายวันนี้", great: "เก่งมาก!", allDone: "ทำครบ 3 ภารกิจวันนี้แล้ว", bonusStars: "+2 ดาวโบนัส", streakN: (n: number) => `ไฟติดต่อเนื่อง ${n} วัน`, newBadge: "ได้เหรียญใหม่!", next: "ไปต่อเลย",
     week: "7 วันล่าสุด", badges: "เหรียญรางวัล", got: "ได้แล้ว", notYet: "ยังไม่ได้",
   },
   en: {
@@ -31,6 +33,7 @@ const T = dict({
     todayTitle: "Today's missions",
     undo: "Undo (not done yet)", done: "Done", completed: "Completed", breath: "Go breathe", play: "Go play",
     bonus: "All 3 missions done: +2 bonus stars. Great job!",
+    goal: "Today's goal", great: "Amazing!", allDone: "All 3 missions done today", bonusStars: "+2 bonus stars", streakN: (n: number) => `${n}-day streak`, newBadge: "New badge!", next: "Continue",
     week: "Last 7 days", badges: "Badges", got: "Earned", notYet: "Not yet earned",
   },
   zh: {
@@ -42,6 +45,7 @@ const T = dict({
     todayTitle: "今日任务",
     undo: "取消（还没做）", done: "已完成", completed: "已完成", breath: "去练呼吸", play: "去玩游戏",
     bonus: "3 个任务全部完成，奖励 +2 颗星，太棒了！",
+    goal: "今日目标", great: "太棒了！", allDone: "今天的 3 个任务全部完成", bonusStars: "+2 颗奖励星", streakN: (n: number) => `连续 ${n} 天`, newBadge: "获得新奖章！", next: "继续",
     week: "最近 7 天", badges: "奖章", got: "已获得", notYet: "未获得",
   },
 });
@@ -99,6 +103,7 @@ export default async function MissionsPage({ searchParams }: PageProps<"/[lang]/
   const totalStars = stats.reduce((a, d) => a + d.stars, 0);
   const week = stats.slice(-7);
   const q = `?child=${current.id}`;
+  const gotBadges = BADGES.filter(([, , test]) => test(streak, totalStars)).map(([id, label]) => ({ id, label: label[l] }));
 
   return (
     <>
@@ -108,22 +113,30 @@ export default async function MissionsPage({ searchParams }: PageProps<"/[lang]/
 
       <div className="reveal-group grid grid-cols-3 gap-3 sm:gap-5">
         <StatTile value={streak} label={t.streak} icon={<Flame />} flame lit={today.done.length > 0} note={today.done.length ? undefined : t.keep} partyId={current.id} day={today.day} />
-        <StatTile value={today.stars} label={t.today} icon={<Star on className="size-8" />} />
+        <StatTile value={today.stars} label={t.today} fx="stars-today" icon={<Star on className="size-8" />} />
         <StatTile value={totalStars} label={t.total} icon={<Star on className="size-8" />} />
       </div>
 
       <section className="reveal grid gap-4" aria-labelledby="h-today">
         <h2 id="h-today" className="text-[clamp(24px,2.6vw,34px)] font-bold">{t.todayTitle} <span className="text-base font-normal text-soft">({today.done.length}/3)</span></h2>
+        {/* Daily goal bar: segments draw in on scroll, and slide full as missions are ticked */}
+        <div role="progressbar" aria-label={t.goal} aria-valuemin={0} aria-valuemax={3} aria-valuenow={today.done.length} className={`flex gap-2 transition ${today.done.length === 3 ? "drop-shadow-[0_0_12px_#FF8319]" : ""}`}>
+          {[0, 1, 2].map((i) => (
+            <span key={i} className="h-3.5 flex-1 overflow-hidden rounded-full bg-white/10">
+              <span className={`draw-x block h-full origin-left rounded-full bg-[linear-gradient(90deg,#FFC94D,#FF8319)] transition-transform duration-700 ${i < today.done.length ? "scale-x-100" : "scale-x-0"}`} style={{ animationDelay: `${0.3 + i * 0.25}s` }} />
+            </span>
+          ))}
+        </div>
         <ol className="reveal-group grid gap-4 md:grid-cols-3">
           {missions.map((m, i) => {
             const done = today.done.includes(m.code);
             return (
-              <li key={m.code} className={`flex flex-col gap-4 rounded-3xl border-2 p-6 transition duration-300 ${done ? "border-[#FDA85A] bg-[#FDA85A]/10 shadow-[0_0_44px_-14px_#FF8319]" : "border-line bg-surface hover:-translate-y-1 hover:border-[#FDA85A]/50"}`}>
+              <li key={m.code} data-mission={m.code} className={`flex flex-col gap-4 rounded-3xl border-2 p-6 transition duration-300 ${done ? "border-[#FDA85A] bg-[#FDA85A]/10 shadow-[0_0_44px_-14px_#FF8319]" : "border-line bg-surface hover:-translate-y-1 hover:border-[#FDA85A]/50"}`}>
                 <div className="flex items-center justify-between gap-2">
                   <span className={`grid size-12 place-items-center rounded-2xl font-display text-xl font-bold ${done ? "bg-[linear-gradient(160deg,#FFBA77,#FF8319)] text-[#2a1600] shadow-[0_0_24px_-4px_#FF8319]" : "bg-[#FDA85A]/12 text-[#FDA85A]"}`} aria-hidden="true">
                     {done ? "✓" : i + 1}
                   </span>
-                  <Star on={done} className="size-7" />
+                  <span data-star><Star on={done} className="size-7" /></span>
                 </div>
                 <div>
                   <h3 className="text-xl font-semibold">{m.title}</h3>
@@ -156,10 +169,18 @@ export default async function MissionsPage({ searchParams }: PageProps<"/[lang]/
         <section className="panel rounded-3xl" aria-labelledby="h-week">
           <h2 id="h-week" className="text-lg font-semibold">{t.week}</h2>
           <ol className="grid grid-cols-7 gap-1.5 text-center">
-            {week.map((d) => (
-              <li key={d.day} className={`grid justify-items-center gap-1 rounded-2xl py-3 ${d.done.length ? "bg-[#FDA85A]/15 ring-1 ring-[#FDA85A]/40" : "bg-mute"}`}>
+            {week.map((d, i) => (
+              <li key={d.day} className={`grid justify-items-center gap-1 rounded-2xl py-3 ${d.done.length ? "bg-[#FDA85A]/15 ring-1 ring-[#FDA85A]/40" : "bg-mute"} ${i === 6 ? "outline-2 outline-offset-2 outline-[#FDA85A]/60" : ""}`}>
                 <span className="text-xs text-soft">{DOW[l][new Date(`${d.day}T00:00:00Z`).getUTCDay()]}</span>
-                <Star on={d.stars > 0} />
+                {d.done.length ? (
+                  <span className="fire-in" style={{ "--i": i } as React.CSSProperties}>
+                    <Flame className="size-6" />
+                  </span>
+                ) : (
+                  <span className="opacity-30 grayscale">
+                    <Flame className="size-6" />
+                  </span>
+                )}
                 <b className="text-sm tabular-nums">{d.stars}</b>
               </li>
             ))}
@@ -184,6 +205,8 @@ export default async function MissionsPage({ searchParams }: PageProps<"/[lang]/
           </ul>
         </section>
       </div>
+
+      <MissionFx childId={current.id} day={today.day} done={today.done} badges={gotBadges} t={{ great: t.great, allDone: t.allDone, bonus: t.bonusStars, streak: t.streakN(streak), newBadge: t.newBadge, next: t.next }} />
     </>
   );
 }

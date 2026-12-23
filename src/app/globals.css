@@ -237,6 +237,32 @@ html:has(dialog[open]) { overflow: hidden; }
 @keyframes flame-burst { 0% { transform: scale(0.3); filter: brightness(2.2); } 45% { transform: scale(1.7); } 70% { transform: scale(0.9); } 100% { transform: none; filter: none; } }
 @keyframes spark-fly { 0% { transform: translate(0, 0) scale(1); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(0.3); opacity: 0; } }
 @keyframes float-up { 0% { opacity: 0; transform: translateY(10px) scale(0.6); } 20% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-50px); } }
+/* Missions celebrations (<MissionFx>). Each line of the scene comes in at its own --at. */
+.fx-step { animation: rise 0.7s var(--at, 0s) cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.fx-pop { display: inline-block; animation: fx-pop 0.6s var(--at, 0s) cubic-bezier(0.2, 0.7, 0.2, 1.6) backwards; }
+@keyframes fx-pop { from { opacity: 0; transform: scale(0) rotate(-180deg); } }
+@keyframes confetti-fall { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 1; transform: translate(var(--x), 110vh) rotate(var(--r)); } }
+@keyframes badge-spin { 0% { transform: scale(0) rotateY(0); } 70% { transform: scale(1.15) rotateY(720deg); } 100% { transform: scale(1) rotateY(720deg); } }
+/* Mascot: fall + squash (0–0.9s), three happy jumps (1–2.8s), then breathe forever; arms cheer with the jumps */
+.m-body { transform-origin: 50% 95%; animation: m-drop 0.9s cubic-bezier(0.5, 0, 0.6, 1.4) backwards, m-jump 0.6s 1s 3 ease-in-out, m-idle 3s 2.8s ease-in-out infinite; }
+@keyframes m-drop { 0% { transform: translateY(-80vh); } 70% { transform: translateY(0) scale(1.18, 0.8); } 85% { transform: scale(0.94, 1.06); } 100% { transform: none; } }
+@keyframes m-jump { 0%, 100% { transform: none; } 15% { transform: scale(1.1, 0.88); } 50% { transform: translateY(-46px) scale(0.94, 1.08); } 85% { transform: scale(1.08, 0.92); } }
+@keyframes m-idle { 0%, 100% { transform: none; } 50% { transform: translateY(-6px) scale(1.02, 0.98); } }
+.m-eyes-open { transform-origin: 50% 104px; animation: m-blink 0.25s 0.5s 2, m-hide 0s 1s forwards; }
+.m-eyes-happy { opacity: 0; animation: m-show 0s 1s forwards; }
+@keyframes m-blink { 50% { transform: scaleY(0.1); } }
+@keyframes m-hide { to { opacity: 0; } }
+@keyframes m-show { to { opacity: 1; } }
+.m-arm-l { transform-origin: 42px 112px; animation: m-cheer-l 0.6s 1s 3 ease-in-out, m-wave-l 1.6s 2.8s ease-in-out infinite; }
+.m-arm-r { transform-origin: 158px 112px; animation: m-cheer-r 0.6s 1s 3 ease-in-out, m-wave-r 1.6s 2.8s ease-in-out infinite; }
+@keyframes m-cheer-l { 50% { transform: rotate(28deg); } }
+@keyframes m-cheer-r { 50% { transform: rotate(-28deg); } }
+@keyframes m-wave-l { 50% { transform: rotate(12deg); } }
+@keyframes m-wave-r { 50% { transform: rotate(-12deg); } }
+.m-shadow { transform-origin: 100px 186px; animation: m-shadow 0.6s 1s 3 ease-in-out; }
+@keyframes m-shadow { 50% { transform: scale(0.6); opacity: 0.12; } }
+/* Missions week strip: done days light up as flames one after another */
+.is-in .fire-in { animation: fx-pop 0.7s calc(0.3s + var(--i) * 0.12s) cubic-bezier(0.2, 0.7, 0.2, 1.5) backwards; }
 @keyframes num-pop { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.15); box-shadow: 0 0 0 10px rgb(255 131 25 / 0.25); } }
 
 @layer components {

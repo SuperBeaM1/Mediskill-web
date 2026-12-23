@@ -15,12 +15,14 @@ type Props = {
   /** Small line under the label, e.g. "do a mission to keep the streak" */
   note?: string;
   /** partyId (the learner) + day: once per learner per day, the first time the lit streak is seen, play a flame burst, sparks and "+1" */
+  /** data-fx hook so <MissionFx> can find this tile (the flying star lands on "stars-today") */
+  fx?: string;
   partyId?: string;
   day?: string;
 };
 
 /** Mission stat tile, Duolingo style: the number counts up when it scrolls into view, then bumps; the icon reacts. */
-export function StatTile({ value, label, icon, flame, lit = value > 0, note, partyId, day }: Props) {
+export function StatTile({ value, label, icon, flame, lit = value > 0, note, fx, partyId, day }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const num = useRef<HTMLElement>(null);
   const ico = useRef<HTMLSpanElement>(null);
@@ -68,6 +70,7 @@ export function StatTile({ value, label, icon, flame, lit = value > 0, note, par
   return (
     <div
       ref={box}
+      data-fx={fx}
       className={`group relative grid justify-items-center gap-2 rounded-3xl border px-3 py-6 text-center transition duration-300 hover:-translate-y-1 sm:py-8 ${hot ? "border-[#FDA85A]/60 bg-[linear-gradient(180deg,rgb(255_131_25/.18),rgb(255_255_255/.03))] shadow-[0_24px_60px_-26px_rgba(255,131,25,.95)]" : "border-line bg-surface shadow-[0_24px_60px_-34px_rgba(255,131,25,.7)] hover:border-[#FDA85A]/50"}`}
     >
       <span className={`relative isolate grid size-14 place-items-center rounded-2xl transition group-hover:scale-110 ${flame ? "bg-[#FDA85A]/10" : "bg-[#FFC94D]/10"}`}>
