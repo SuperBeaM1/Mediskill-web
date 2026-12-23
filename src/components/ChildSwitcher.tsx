@@ -24,11 +24,11 @@ export async function ChildSwitcher({ kids, current, base }: { kids: Child[]; cu
 
 function ChildChip({ k, active, l }: { k: Child; active: boolean; l: Locale }) {
   return (
-    <span className={`flex min-h-12 items-center gap-2.5 rounded-[10px] border bg-surface py-1.5 pr-3.5 pl-1.5 leading-tight text-ink ${active ? "border-brand ring-3 ring-brand-tint" : "border-line"}`}>
-      <span className="grid size-9 flex-none place-items-center rounded-lg bg-brand-tint font-display font-semibold text-brand">{k.nickname.slice(0, 1)}</span>
+    <span className={`flex min-h-14 items-center gap-3 rounded-2xl border py-2 pr-5 pl-2 leading-tight text-ink transition ${active ? "border-[#FDA85A]/60 bg-[linear-gradient(135deg,rgb(253_168_90/.2),rgb(255_255_255/.04))] shadow-[0_12px_40px_-14px_#FF8319]" : "border-line bg-surface hover:border-[#FDA85A]/40"}`}>
+      <span className={`grid size-11 flex-none place-items-center rounded-xl font-display text-lg font-bold ${active ? "bg-[linear-gradient(160deg,#FFBA77,#FF8319)] text-[#2a1600] shadow-[0_6px_18px_-6px_#FF8319]" : "bg-brand-tint text-brand"}`}>{k.nickname.slice(0, 1)}</span>
       <span>
-        {k.nickname}
-        <small className="block text-xs text-soft">
+        <span className="text-[1.0625rem] font-semibold">{k.nickname}</span>
+        <small className="mt-0.5 block text-xs text-soft">
           {YEARS[l](ageOf(k.birth_year))} · {AGE_GROUP_LABEL[l][k.age_group]}
         </small>
       </span>
