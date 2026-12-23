@@ -137,6 +137,52 @@ function Mascot() {
   );
 }
 
+/** Gold light rays turning slowly behind the hero, fading out at the ends */
+function Rays() {
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute top-1/2 left-1/2 -z-10 size-[min(480px,110vw)] -translate-1/2 animate-[orbit_24s_linear_infinite] rounded-full bg-[repeating-conic-gradient(rgb(255_201_77/.28)_0_8deg,transparent_8deg_24deg)] [mask-image:radial-gradient(closest-side,#000_25%,transparent)]"
+    />
+  );
+}
+
+/** Gold medal on blue ribbons. Spins in (badge-spin), then a light sweeps across its face now and then. */
+function Medal() {
+  return (
+    <svg viewBox="0 0 200 250" className="w-40 animate-[badge-spin_1.4s_cubic-bezier(.2,.7,.2,1)_backwards] overflow-visible drop-shadow-[0_0_40px_rgb(255_131_25/.55)] sm:w-48" aria-hidden="true">
+      <defs>
+        <linearGradient id="md-rim" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#FFF1B8" />
+          <stop offset=".45" stopColor="#FFC94D" />
+          <stop offset="1" stopColor="#C46A00" />
+        </linearGradient>
+        <radialGradient id="md-face" cx="40%" cy="35%" r="75%">
+          <stop offset="0" stopColor="#FFD58A" />
+          <stop offset=".6" stopColor="#FF9A2E" />
+          <stop offset="1" stopColor="#E06400" />
+        </radialGradient>
+        <clipPath id="md-clip">
+          <circle cx="100" cy="160" r="58" />
+        </clipPath>
+      </defs>
+      {/* ribbons */}
+      <path d="M58 0h36l22 104-30 10z" fill="#3D4FD6" />
+      <path d="M68 0h12l20 98-10 3z" fill="#A5B4FF" opacity=".55" />
+      <path d="M142 0h-36L84 104l30 10z" fill="#2B3AB0" />
+      <path d="M132 0h-12l-20 98 10 3z" fill="#A5B4FF" opacity=".4" />
+      {/* medal */}
+      <circle cx="100" cy="160" r="72" fill="url(#md-rim)" />
+      <circle cx="100" cy="160" r="62" fill="none" stroke="#8A4A00" strokeOpacity=".35" strokeWidth="3" strokeDasharray="2 6" />
+      <circle cx="100" cy="160" r="58" fill="url(#md-face)" />
+      <path d="M100 118l12.4 25.2 27.8 4-20.1 19.6 4.7 27.7L100 181.4l-24.8 13.1 4.7-27.7-20.1-19.6 27.8-4z" fill="#FFF6E0" stroke="#C46A00" strokeWidth="2" strokeLinejoin="round" />
+      <g clipPath="url(#md-clip)">
+        <rect x="-40" y="90" width="26" height="150" fill="#fff" opacity=".45" transform="rotate(25 100 160)" className="md-shine" />
+      </g>
+    </svg>
+  );
+}
+
 function Celebration({ scene, t, onClose }: { scene: Scene; t: FxText; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -152,10 +198,12 @@ function Celebration({ scene, t, onClose }: { scene: Scene; t: FxText; onClose: 
     >
       <Confetti />
       <div className="relative grid min-h-full place-items-center content-center gap-4 p-6 text-center">
-        <span aria-hidden="true" className="absolute top-1/2 left-1/2 -z-10 size-[520px] -translate-1/2 animate-[orbit_18s_linear_infinite] rounded-full bg-[repeating-conic-gradient(rgb(255_201_77/.10)_0_10deg,transparent_10deg_30deg)]" />
         {scene.kind === "done" ? (
           <>
-            <Mascot />
+            <span className="relative isolate grid place-items-center">
+              <Rays />
+              <Mascot />
+            </span>
             <h2 id="fx-title" className="fx-step text-[clamp(40px,8vw,72px)] leading-tight font-bold [--at:1.2s]">{t.great}</h2>
             <p className="fx-step text-xl font-semibold [--at:1.5s]">{t.allDone}</p>
             <p className="flex items-center gap-2 font-display text-3xl font-bold text-[#FFC94D]" aria-label={t.bonus}>
@@ -168,9 +216,9 @@ function Celebration({ scene, t, onClose }: { scene: Scene; t: FxText; onClose: 
           </>
         ) : (
           <>
-            <span className="relative mb-6 grid size-44 place-items-center">
-              <span aria-hidden="true" className="absolute inset-0 animate-[ring-pulse_1.6s_ease-out_infinite] rounded-full border-2 border-[#FFC94D]" />
-              <span className="grid size-40 animate-[badge-spin_1.4s_cubic-bezier(.2,.7,.2,1)_backwards] place-items-center rounded-full bg-[radial-gradient(circle,#FFE9D2_0%,#FDA85A_55%,#F27A12_100%)] text-7xl text-[#2a1600] shadow-[0_0_70px_-6px_#FF8319]" aria-hidden="true">★</span>
+            <span className="relative isolate mb-2 grid place-items-center">
+              <Rays />
+              <Medal />
             </span>
             <h2 id="fx-title" className="fx-step text-[clamp(32px,6vw,56px)] font-bold [--at:1s]">{t.newBadge}</h2>
             <p className="fx-step text-2xl font-semibold [--at:1.3s]">{scene.label}</p>

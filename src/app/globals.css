@@ -242,6 +242,8 @@ html:has(dialog[open]) { overflow: hidden; }
 .fx-pop { display: inline-block; animation: fx-pop 0.6s var(--at, 0s) cubic-bezier(0.2, 0.7, 0.2, 1.6) backwards; }
 @keyframes fx-pop { from { opacity: 0; transform: scale(0) rotate(-180deg); } }
 @keyframes confetti-fall { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 1; transform: translate(var(--x), 110vh) rotate(var(--r)); } }
+.md-shine { transform-origin: 100px 160px; animation: md-shine 3s 1.4s ease-in-out infinite; }
+@keyframes md-shine { 0% { transform: rotate(25deg) translateX(0); } 40%, 100% { transform: rotate(25deg) translateX(260px); } }
 @keyframes badge-spin { 0% { transform: scale(0) rotateY(0); } 70% { transform: scale(1.15) rotateY(720deg); } 100% { transform: scale(1) rotateY(720deg); } }
 /* Mascot: fall + squash (0–0.9s), three happy jumps (1–2.8s), then breathe forever; arms cheer with the jumps */
 .m-body { transform-origin: 50% 95%; animation: m-drop 0.9s cubic-bezier(0.5, 0, 0.6, 1.4) backwards, m-jump 0.6s 1s 3 ease-in-out, m-idle 3s 2.8s ease-in-out infinite; }
