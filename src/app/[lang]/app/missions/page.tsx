@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { APP_KICKER, ChildSwitcher, PageHead } from "@/components/ChildSwitcher";
-import { Check, Medal, MissionFx } from "@/components/MissionFx";
+import { Badge, Check, MissionFx } from "@/components/MissionFx";
 import { StatTile } from "@/components/StatTile";
 import { getFamily } from "@/lib/data";
 import { DOW, nowMs } from "@/lib/format";
@@ -193,9 +193,9 @@ export default async function MissionsPage({ searchParams }: PageProps<"/[lang]/
             {BADGES.map(([id, label, test]) => {
               const got = test(streak, totalStars);
               return (
-                <li key={id} className={`grid justify-items-center gap-1.5 rounded-[10px] p-2.5 text-center ${got ? "" : "opacity-45"}`}>
-                  {/* Same medal as the new-badge scene; not yet earned = the same medal in grey */}
-                  <Medal className={`w-12 transition duration-300 ${got ? "drop-shadow-[0_0_14px_rgb(255_131_25/.55)] hover:-translate-y-1 hover:scale-105" : "grayscale"}`} shine={got} />
+                <li key={id} className={`grid justify-items-center gap-1.5 rounded-[10px] p-2.5 text-center ${got ? "" : "opacity-70"}`}>
+                  {/* Same badge as the new-badge scene; not yet earned = the same badge in grey */}
+                  <Badge id={id} locked={!got} className={`w-16 transition duration-300 ${got ? "drop-shadow-[0_6px_14px_rgb(0_0_0/.35)] hover:-translate-y-1 hover:scale-105" : ""}`} />
                   <span className="text-xs font-medium">{label[l]}</span>
                   <span className="sr-only">{got ? t.got : t.notYet}</span>
                 </li>

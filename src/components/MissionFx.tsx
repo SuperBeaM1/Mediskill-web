@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 
 export type FxText = { great: string; allDone: string; bonus: string; streak: string; streakTitle: string; keepGoing: string; newBadge: string; next: string };
-type Scene = { kind: "streak"; from: number; to: number } | { kind: "done" } | { kind: "badge"; label: string };
+type Scene = { kind: "streak"; from: number; to: number } | { kind: "done" } | { kind: "badge"; id: string; label: string };
 type Week = { label: string; on: boolean }[];
 type Props = { childId: string; day: string; done: string[]; badges: { id: string; label: string }[]; streak: number; week: Week; t: FxText };
 
@@ -28,7 +28,7 @@ export function MissionFx({ childId, day, done, badges, streak, week, t }: Props
     // Older snapshots have no streak: skip rather than celebrate a streak that may be old.
     if (typeof prev?.streak === "number" && streak > prev.streak) queue.push({ kind: "streak", from: prev.streak, to: streak });
     if (prev && fresh.length && done.length === 3) queue.push({ kind: "done" });
-    if (prev) for (const b of badges) if (!prev.badges.includes(b.id)) queue.push({ kind: "badge", label: b.label });
+    if (prev) for (const b of badges) if (!prev.badges.includes(b.id)) queue.push({ kind: "badge", id: b.id, label: b.label });
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     // Saved inside the timers, not right away: React's dev double-run of effects would otherwise see "nothing new".
     const save = () => {
@@ -151,41 +151,57 @@ function Rays() {
   );
 }
 
-/** Gold medal on blue ribbons, shared by the new-badge scene and the badge list on the missions page. In the scene it
-    spins in (badge-spin); a light sweeps across its face now and then unless `shine` is off (unearned badges). */
-export function Medal({ className = "w-40 animate-[badge-spin_1.4s_cubic-bezier(.2,.7,.2,1)_backwards] drop-shadow-[0_0_40px_rgb(255_131_25/.55)] sm:w-48", shine = true }: { className?: string; shine?: boolean }) {
-  // Several medals share a page, so each needs its own gradient ids
-  const id = useId().replace(/[^\w-]/g, "");
+const HEX = "M50 6 90 29v48L50 100 10 77V29Z";
+const HEX_FACE = "M50 16 81 34v38L50 90 19 72V34Z";
+const STAR = "M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.2L12 17l-5.6 3 1.1-6.2L2.9 9.4l6.3-.9z";
+const GREY = { rim: "#5A617C", dark: "#363B52", face: "#6E7592", light: "#9097B4" };
+/** Each achievement's colours, icon and goal number. Streaks climb orange → red → purple, stars blue → gold. */
+const BADGE_LOOK: Record<string, { rim: string; dark: string; face: string; light: string; icon: "check" | "flame" | "star"; num?: string }> = {
+  first: { rim: "#2FB36B", dark: "#1E7A48", face: "#5BD68F", light: "#A6F0C4", icon: "check" },
+  streak3: { rim: "#FF8A1F", dark: "#B5530A", face: "#FFAA4D", light: "#FFD7A1", icon: "flame", num: "3" },
+  streak7: { rim: "#F2542D", dark: "#A3301A", face: "#FF7A52", light: "#FFC0A8", icon: "flame", num: "7" },
+  streak30: { rim: "#8E4BE8", dark: "#5A27A3", face: "#AE78FF", light: "#DCC6FF", icon: "flame", num: "30" },
+  stars50: { rim: "#3D7BF0", dark: "#2049A8", face: "#67A0FF", light: "#B9D3FF", icon: "star", num: "50" },
+  stars200: { rim: "#E3A400", dark: "#9C6B00", face: "#FFC933", light: "#FFE9A3", icon: "star", num: "200" },
+};
+
+/** Duolingo-style achievement badge: a chunky hexagon in the badge's own colour with its icon and goal number.
+    Shared by the badge list and the new-badge scene. `locked` draws it grey; a light sweeps across earned ones. */
+export function Badge({ id, locked = false, className = "w-14" }: { id: string; locked?: boolean; className?: string }) {
+  const look = BADGE_LOOK[id] ?? BADGE_LOOK.first;
+  const c = locked ? GREY : look;
+  const u = useId().replace(/[^\w-]/g, "");
   return (
-    <svg viewBox="0 0 200 250" className={`overflow-visible ${className}`} aria-hidden="true">
+    <svg viewBox="0 0 100 112" className={`overflow-visible ${className}`} aria-hidden="true">
       <defs>
-        <linearGradient id={`${id}rim`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#FFF1B8" />
-          <stop offset=".45" stopColor="#FFC94D" />
-          <stop offset="1" stopColor="#C46A00" />
+        <linearGradient id={`${u}f`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={c.light} />
+          <stop offset=".55" stopColor={c.face} />
         </linearGradient>
-        <radialGradient id={`${id}face`} cx="40%" cy="35%" r="75%">
-          <stop offset="0" stopColor="#FFD58A" />
-          <stop offset=".6" stopColor="#FF9A2E" />
-          <stop offset="1" stopColor="#E06400" />
-        </radialGradient>
-        <clipPath id={`${id}clip`}>
-          <circle cx="100" cy="160" r="58" />
+        <clipPath id={`${u}c`}>
+          <path d={HEX_FACE} />
         </clipPath>
       </defs>
-      {/* ribbons */}
-      <path d="M58 0h36l22 104-30 10z" fill="#3D4FD6" />
-      <path d="M68 0h12l20 98-10 3z" fill="#A5B4FF" opacity=".55" />
-      <path d="M142 0h-36L84 104l30 10z" fill="#2B3AB0" />
-      <path d="M132 0h-12l-20 98 10 3z" fill="#A5B4FF" opacity=".4" />
-      {/* medal */}
-      <circle cx="100" cy="160" r="72" fill={`url(#${id}rim)`} />
-      <circle cx="100" cy="160" r="62" fill="none" stroke="#8A4A00" strokeOpacity=".35" strokeWidth="3" strokeDasharray="2 6" />
-      <circle cx="100" cy="160" r="58" fill={`url(#${id}face)`} />
-      <path d="M100 118l12.4 25.2 27.8 4-20.1 19.6 4.7 27.7L100 181.4l-24.8 13.1 4.7-27.7-20.1-19.6 27.8-4z" fill="#FFF6E0" stroke="#C46A00" strokeWidth="2" strokeLinejoin="round" />
-      {shine && (
-        <g clipPath={`url(#${id}clip)`}>
-          <rect x="-40" y="90" width="26" height="150" fill="#fff" opacity=".45" transform="rotate(25 100 160)" className="md-shine" />
+      <path d={HEX} transform="translate(0 6)" fill={c.dark} stroke={c.dark} strokeWidth="8" strokeLinejoin="round" />
+      <path d={HEX} fill={c.rim} stroke={c.rim} strokeWidth="8" strokeLinejoin="round" />
+      <path d={HEX_FACE} fill={`url(#${u}f)`} />
+      <path d="M50 16 81 34v12Q50 38 19 46V34Z" fill="#fff" opacity=".22" />
+      <g transform="translate(27.5 26) scale(1.875)" opacity={locked ? 0.55 : 1}>
+        {look.icon === "check" && <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />}
+        {look.icon === "flame" && <path d={FLAME} fill="#fff" />}
+        {look.icon === "star" && <path d={STAR} fill="#fff" strokeLinejoin="round" />}
+      </g>
+      {!locked && (
+        <g clipPath={`url(#${u}c)`}>
+          <rect x="0" y="0" width="16" height="120" fill="#fff" opacity=".35" className="bd-shine" />
+        </g>
+      )}
+      {look.num && (
+        <g>
+          <rect x={look.num.length > 2 ? 23 : 29} y="82" width={look.num.length > 2 ? 54 : 42} height="26" rx="13" fill="#fff" stroke={c.dark} strokeWidth="3" />
+          <text x="50" y="100.5" textAnchor="middle" fontSize="17" fontWeight="800" fill={c.dark} className="font-display">
+            {look.num}
+          </text>
         </g>
       )}
     </svg>
@@ -358,9 +374,9 @@ function Celebration({ scene, week, t, onClose }: { scene: Scene; week: Week; t:
           </>
         ) : (
           <>
-            <span className="relative isolate mb-2 grid place-items-center">
+            <span className="relative isolate mb-5 grid place-items-center">
               <Rays />
-              <Medal />
+              <Badge id={scene.id} className="w-40 animate-[badge-spin_1.4s_cubic-bezier(.2,.7,.2,1)_backwards] drop-shadow-[0_0_40px_rgb(255_131_25/.45)] sm:w-48" />
             </span>
             <h2 id="fx-title" className="fx-step text-[clamp(32px,6vw,56px)] font-bold [--at:1s]">{t.newBadge}</h2>
             <p className="fx-step text-2xl font-semibold [--at:1.3s]">{scene.label}</p>
