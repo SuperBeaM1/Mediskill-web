@@ -246,18 +246,37 @@ html:has(dialog[open]) { overflow: hidden; }
 /* Achievement badges (<Badge>): a slanted light sweeps across the face every few seconds */
 .bd-shine { animation: bd-shine 3.2s 1.2s ease-in-out infinite; }
 @keyframes bd-shine { 0% { transform: translateX(-30px) skewX(-20deg); } 40%, 100% { transform: translateX(120px) skewX(-20deg); } }
-/* New-badge scene: flicked up like a coin (squash), flips over and over on the way up (ease-out) and down (ease-in,
-   like gravity), lands face-on with a squash and a small bounce. Its shadow shrinks while it is up high. */
+/* New-badge scene (2.6 s, hand and badge in step): the hand glides in with the badge lying flat on the palm (0.5 s),
+   dips and flicks (0.75 s), then lowers away. The badge flips over and over on the way up (ease-out) and down (ease-in,
+   like gravity) showing only the mystery face, lands face-on at 2.08 s with a squash and a small bounce, and the
+   mystery face drops away in a flash (fx-hide, coin-flash). Its shadow shrinks while it is up high.
+   The hand's opacity is pinned at 42%, or it would start fading from the very first frame. */
+.coin-hand { transform: translate(140px, 420px); transform-origin: 80% 90%; animation: coin-hand 2.6s cubic-bezier(0.25, 0.8, 0.3, 1) both; }
+@keyframes coin-hand {
+  0% { transform: translate(140px, 300px) rotate(10deg); }
+  19% { transform: none; }
+  25% { transform: translateY(14px) rotate(2deg); }
+  29% { transform: translate(-6px, -30px) rotate(-8deg); }
+  36% { transform: translateY(5px) rotate(1.5deg); }
+  42% { transform: none; opacity: 1; animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0); }
+  65%, 100% { transform: translate(90px, 640px) rotate(14deg); opacity: 0; }
+}
+.coin-hand .th-fingers { animation: coin-fingers 2.6s ease-in-out both; }
+@keyframes coin-fingers { 0%, 21% { transform: none; } 25% { transform: rotate(5deg); } 29% { transform: rotate(-16deg); } 36% { transform: rotate(3deg); } 42%, 100% { transform: none; } }
+.coin-hand .th-rim { display: none; }
 @keyframes coin-toss {
-  0% { opacity: 0; transform: translateY(240px) rotateX(70deg) scale(0.6); }
-  8% { opacity: 1; transform: translateY(250px) rotateX(70deg) scale(0.65, 0.5); animation-timing-function: cubic-bezier(0.1, 0.6, 0.3, 1); }
-  45% { transform: translateY(-175px) rotateX(900deg) scale(0.9); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5); }
-  75% { transform: translateY(0) rotateX(1800deg) scale(1.1, 0.86); animation-timing-function: ease-out; }
-  85% { transform: translateY(-24px) rotateX(1800deg) scale(0.97, 1.04); animation-timing-function: ease-in; }
-  93% { transform: translateY(0) rotateX(1800deg) scale(1.03, 0.97); }
+  0% { transform: translate(140px, 560px) rotateX(72deg) scale(0.5) rotate(10deg); animation-timing-function: cubic-bezier(0.25, 0.8, 0.3, 1); }
+  19% { transform: translateY(260px) rotateX(72deg) scale(0.5); }
+  25% { transform: translateY(274px) rotateX(72deg) scale(0.55, 0.42); animation-timing-function: cubic-bezier(0.1, 0.6, 0.3, 1); }
+  58% { transform: translateY(-175px) rotateX(900deg) scale(0.9); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5); }
+  80% { transform: translateY(0) rotateX(1800deg) scale(1.1, 0.86); animation-timing-function: ease-out; }
+  88% { transform: translateY(-24px) rotateX(1800deg) scale(0.97, 1.04); animation-timing-function: ease-in; }
+  94% { transform: translateY(0) rotateX(1800deg) scale(1.03, 0.97); }
   100% { transform: rotateX(1800deg); }
 }
-@keyframes coin-shadow { 0%, 8% { opacity: 0; scale: 0.5; } 45% { opacity: 0.15; scale: 0.3; } 75% { opacity: 0.6; scale: 1.15; } 100% { opacity: 0.45; scale: 1; } }
+@keyframes coin-shadow { 0%, 25% { opacity: 0; scale: 0.5; } 58% { opacity: 0.15; scale: 0.3; } 80% { opacity: 0.6; scale: 1.15; } 100% { opacity: 0.45; scale: 1; } }
+@keyframes fx-hide { to { opacity: 0; } }
+@keyframes coin-flash { 0% { opacity: 0; transform: scale(0.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.4); } }
 /* Mascot: fall + squash (0–0.9s), three happy jumps (1–2.8s), then breathe forever; arms cheer with the jumps */
 .m-body { transform-origin: 50% 95%; animation: m-drop 0.9s cubic-bezier(0.5, 0, 0.6, 1.4) backwards, m-jump 0.6s 1s 3 ease-in-out, m-idle 3s 2.8s ease-in-out infinite; }
 @keyframes m-drop { 0% { transform: translateY(-80vh); } 70% { transform: translateY(0) scale(1.18, 0.8); } 85% { transform: scale(0.94, 1.06); } 100% { transform: none; } }
@@ -311,8 +330,9 @@ html:has(dialog[open]) { overflow: hidden; }
 .th-lit { animation: th-lit 0.9s 2s ease-out backwards; }
 @keyframes th-lit { 0% { opacity: 0; } 12% { opacity: 0.5; } 22% { opacity: 0.1; } 40% { opacity: 1; filter: brightness(1.35); } 100% { opacity: 1; filter: none; } }
 .th-rim { animation: fx-fade 0.6s 2.1s backwards; }
-/* Fingers follow through: they curl in with the dip, flick up with the toss, wobble back */
-.th-fingers { transform-origin: 136px 120px; animation: th-fingers 2s ease-in-out both; }
+/* Streak-scene fingers follow through: they curl in with the dip, flick up with the toss, wobble back */
+.th-fingers { transform-origin: 136px 120px; }
+.th-hand .th-fingers { animation: th-fingers 2s ease-in-out both; }
 @keyframes th-fingers { 0%, 26% { transform: none; } 34% { transform: rotate(5deg); } 42% { transform: rotate(-12deg); } 54% { transform: rotate(3deg); } 64%, 100% { transform: none; } }
 /* Streak scene: the number column (old number above the new one) slides up one line */
 @keyframes num-roll { from { transform: translateY(0); } to { transform: translateY(-50%); } }

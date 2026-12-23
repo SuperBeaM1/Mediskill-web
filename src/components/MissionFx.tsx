@@ -156,7 +156,9 @@ const HEX_FACE = "M50 16 81 34v38L50 90 19 72V34Z";
 const STAR = "M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.2L12 17l-5.6 3 1.1-6.2L2.9 9.4l6.3-.9z";
 const GREY = { rim: "#5A617C", dark: "#363B52", face: "#6E7592", light: "#9097B4" };
 /** Each achievement's colours, icon and goal number. Streaks climb orange → red → purple, stars blue → gold. */
-const BADGE_LOOK: Record<string, { rim: string; dark: string; face: string; light: string; icon: "check" | "flame" | "star"; num?: string }> = {
+const BADGE_LOOK: Record<string, { rim: string; dark: string; face: string; light: string; icon: "check" | "flame" | "star" | "mystery"; num?: string }> = {
+  // The face shown while a new badge is still in the air, so you cannot tell which one it is yet
+  mystery: { rim: "#3D4FD6", dark: "#26339A", face: "#5B6CFF", light: "#A5B4FF", icon: "mystery" },
   first: { rim: "#2FB36B", dark: "#1E7A48", face: "#5BD68F", light: "#A6F0C4", icon: "check" },
   streak3: { rim: "#FF8A1F", dark: "#B5530A", face: "#FFAA4D", light: "#FFD7A1", icon: "flame", num: "3" },
   streak7: { rim: "#F2542D", dark: "#A3301A", face: "#FF7A52", light: "#FFC0A8", icon: "flame", num: "7" },
@@ -190,6 +192,11 @@ export function Badge({ id, locked = false, className = "w-14" }: { id: string; 
         {look.icon === "check" && <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />}
         {look.icon === "flame" && <path d={FLAME} fill="#fff" />}
         {look.icon === "star" && <path d={STAR} fill="#fff" strokeLinejoin="round" />}
+        {look.icon === "mystery" && (
+          <text x="12" y="19.5" textAnchor="middle" fontSize="21" fontWeight="900" fill="#fff" className="font-display">
+            ?
+          </text>
+        )}
       </g>
       {!locked && (
         <g clipPath={`url(#${u}c)`}>
@@ -231,10 +238,11 @@ const PALM = "M128 104Q160 96 204 104Q238 111 262 124L272 160Q226 166 184 158Q14
 const ARM = "M236 108L330 140L330 210L246 210Q238 170 230 140Z";
 
 /** The hand from the homepage video, drawn soft like a cartoon: warm skin, a raised thumb, four fingers that flick
-    when it tosses (th-fingers), and an orange rim of light once the orb lights (th-rim). */
-function Hand() {
+    when it tosses (th-fingers), and an orange rim of light once the orb lights (th-rim). `anim` picks the scene's
+    choreography: th-hand (toss the streak orb) or coin-hand (flick the new badge, no rim light). */
+function Hand({ anim = "th-hand" }: { anim?: string }) {
   return (
-    <svg viewBox="0 0 320 200" className="th-hand pointer-events-none absolute top-[calc(100%+90px)] left-[calc(50%-150px)] w-80 overflow-visible" aria-hidden="true">
+    <svg viewBox="0 0 320 200" className={`${anim} pointer-events-none absolute top-[calc(100%+90px)] left-[calc(50%-150px)] w-80 overflow-visible`} aria-hidden="true">
       <defs>
         <linearGradient id="th-skin" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#FAD9C1" />
@@ -374,20 +382,28 @@ function Celebration({ scene, week, t, onClose }: { scene: Scene; week: Week; t:
           </>
         ) : (
           <>
-            {/* The badge is flicked up like a coin, flips over and over, falls, lands face-on with a bounce, then the light opens */}
+            {/* A hand flicks the badge up like a coin. In the air it shows only the mystery face, flipping over and over;
+                it lands face-on with a flash that reveals the badge earned, then the light opens. */}
             <span className="relative isolate mb-5 grid place-items-center [perspective:900px]">
-              <span aria-hidden="true" className="absolute inset-0 -z-10 animate-[fx-fade_0.8s_1.55s_backwards]">
+              <span aria-hidden="true" className="absolute inset-0 -z-10 animate-[fx-fade_0.8s_2.15s_backwards]">
                 <Rays />
               </span>
-              <span aria-hidden="true" className="absolute inset-[15%] -z-10 animate-[ring-out_1.1s_1.5s_ease-out] rounded-full border-2 border-[#FFC94D] opacity-0" />
-              <span aria-hidden="true" className="absolute -bottom-3 left-1/2 -z-10 h-4 w-28 -translate-x-1/2 animate-[coin-shadow_2s_backwards] rounded-[50%] bg-black/45 blur-[3px]" />
-              <Badge id={scene.id} className="w-40 animate-[coin-toss_2s_backwards] drop-shadow-[0_0_40px_rgb(255_131_25/.45)] sm:w-48" />
+              <span aria-hidden="true" className="absolute inset-[15%] -z-10 animate-[ring-out_1.1s_2.1s_ease-out] rounded-full border-2 border-[#FFC94D] opacity-0" />
+              <span aria-hidden="true" className="absolute -bottom-3 left-1/2 -z-10 h-4 w-28 -translate-x-1/2 animate-[coin-shadow_2.6s_backwards] rounded-[50%] bg-black/45 blur-[3px]" />
+              <Hand anim="coin-hand" />
+              <span className="relative animate-[coin-toss_2.6s_backwards]">
+                <Badge id={scene.id} className="w-40 drop-shadow-[0_0_40px_rgb(255_131_25/.45)] sm:w-48" />
+                <span aria-hidden="true" className="absolute inset-0 animate-[fx-hide_0.12s_2.05s_forwards]">
+                  <Badge id="mystery" className="w-full" />
+                </span>
+                <span aria-hidden="true" className="absolute inset-[-10%] animate-[coin-flash_0.7s_2.05s_ease-out_backwards] rounded-full bg-[radial-gradient(closest-side,#fff,rgb(255_244_230/.6)_40%,transparent)] opacity-0" />
+              </span>
             </span>
-            <h2 id="fx-title" className="fx-step text-[clamp(32px,6vw,56px)] font-bold [--at:1.85s]">{t.newBadge}</h2>
-            <p className="fx-step text-2xl font-semibold [--at:2.1s]">{scene.label}</p>
+            <h2 id="fx-title" className="fx-step text-[clamp(32px,6vw,56px)] font-bold [--at:2.4s]">{t.newBadge}</h2>
+            <p className="fx-step text-2xl font-semibold [--at:2.65s]">{scene.label}</p>
           </>
         )}
-        <form method="dialog" className={`fx-step mt-4 ${scene.kind === "streak" ? "[--at:4.9s]" : scene.kind === "badge" ? "[--at:2.5s]" : "[--at:3.3s]"}`}>
+        <form method="dialog" className={`fx-step mt-4 ${scene.kind === "streak" ? "[--at:4.9s]" : scene.kind === "badge" ? "[--at:3s]" : "[--at:3.3s]"}`}>
           <button autoFocus className="btn-primary min-h-13 min-w-60 rounded-2xl text-lg shadow-[0_14px_40px_-12px_#FF8319]">{t.next}</button>
         </form>
       </div>
