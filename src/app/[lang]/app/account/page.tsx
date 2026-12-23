@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHead } from "@/components/ChildSwitcher";
+import { APP_KICKER, PageHead } from "@/components/ChildSwitcher";
 import { dict } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { DeleteAccount } from "./DeleteAccount";
@@ -27,20 +27,29 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AccountPage() {
-  const t = T[await getLocale()];
+  const l = await getLocale();
+  const t = T[l];
   return (
     <>
-      <PageHead title={t.title} sub={t.sub} />
-      <section className="panel" aria-labelledby="h-export">
-        <h2 id="h-export" className="text-lg font-semibold">{t.exportH}</h2>
+      <PageHead kicker={APP_KICKER[l]} title={t.title} sub={t.sub} />
+      <div className="reveal-group grid gap-5 md:grid-cols-2">
+      <section className="panel rounded-3xl border-[#FDA85A]/30 p-7 sm:p-8" aria-labelledby="h-export">
+        <span aria-hidden="true" className="grid size-14 place-items-center rounded-2xl bg-[linear-gradient(160deg,#FFBA77,#FF8319)] text-[#2a1600] shadow-[0_0_30px_-6px_#FF8319]">
+          <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
+        </span>
+        <h2 id="h-export" className="text-[clamp(22px,2.4vw,30px)] font-bold">{t.exportH}</h2>
         <p className="text-soft">{t.exportP}</p>
-        <a href="/app/account/export" className="btn-ghost justify-self-start" download>{t.exportBtn}</a>
+        <a href="/app/account/export" className="btn-primary justify-self-start rounded-full px-6" download>{t.exportBtn}</a>
       </section>
-      <section className="panel" aria-labelledby="h-delete">
-        <h2 id="h-delete" className="text-lg font-semibold">{t.deleteH}</h2>
+      <section className="panel rounded-3xl border-coral/40 bg-coral-tint p-7 sm:p-8" aria-labelledby="h-delete">
+        <span aria-hidden="true" className="grid size-14 place-items-center rounded-2xl bg-coral/20 text-coral">
+          <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>
+        </span>
+        <h2 id="h-delete" className="bg-none text-[clamp(22px,2.4vw,30px)] font-bold text-coral">{t.deleteH}</h2>
         <p className="text-soft">{t.deleteP}</p>
         <DeleteAccount />
       </section>
+      </div>
     </>
   );
 }

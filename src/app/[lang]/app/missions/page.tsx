@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChildSwitcher, PageHead } from "@/components/ChildSwitcher";
+import { APP_KICKER, ChildSwitcher, PageHead } from "@/components/ChildSwitcher";
 import { getFamily } from "@/lib/data";
 import { DOW, nowMs } from "@/lib/format";
 import { dict } from "@/lib/i18n";
@@ -81,7 +81,7 @@ export default async function MissionsPage({ searchParams }: PageProps<"/[lang]/
   const sp = await searchParams;
   const { supabase } = await requireUser();
   const { kids, current } = await getFamily(supabase, typeof sp.child === "string" ? sp.child : undefined);
-  if (!current) return <PageHead title={t.title} sub={t.noKids} />;
+  if (!current) return <PageHead kicker={APP_KICKER[l]} title={t.title} sub={t.noKids} />;
 
   const days = lastDays(nowMs(), 365);
   const from = `${days[0]}T00:00:00+07:00`;
@@ -101,43 +101,43 @@ export default async function MissionsPage({ searchParams }: PageProps<"/[lang]/
 
   return (
     <>
-      <PageHead title={t.of(current.nickname)} sub={t.sub(3 + 2)}>
+      <PageHead kicker={APP_KICKER[l]} title={t.of(current.nickname)} sub={t.sub(3 + 2)}>
         <ChildSwitcher kids={kids} current={current} base="/app/missions" />
       </PageHead>
 
-      <div className="grid grid-cols-3 gap-3">
-        <div className="grid justify-items-center gap-1 rounded-2xl border border-line bg-surface p-4 text-center">
-          <Flame />
-          <b className="font-display text-[clamp(26px,4vw,36px)] leading-none font-bold tabular-nums">{streak}</b>
+      <div className="reveal-group grid grid-cols-3 gap-3 sm:gap-5">
+        <div className="group grid justify-items-center gap-2 rounded-3xl border border-line bg-surface px-3 py-6 text-center shadow-[0_24px_60px_-34px_rgba(255,131,25,.7)] transition duration-300 hover:-translate-y-1 hover:border-[#FDA85A]/50 sm:py-8">
+          <span className="grid size-14 place-items-center rounded-2xl bg-[#FDA85A]/10 transition group-hover:scale-110"><Flame /></span>
+          <b className="text-gradient font-display text-[clamp(34px,6vw,64px)] leading-none font-bold tabular-nums">{streak}</b>
           <span className="hint">{t.streak}</span>
         </div>
-        <div className="grid justify-items-center gap-1 rounded-2xl border border-line bg-surface p-4 text-center">
-          <Star on className="size-8" />
-          <b className="font-display text-[clamp(26px,4vw,36px)] leading-none font-bold tabular-nums">{today.stars}</b>
+        <div className="group grid justify-items-center gap-2 rounded-3xl border border-line bg-surface px-3 py-6 text-center shadow-[0_24px_60px_-34px_rgba(255,131,25,.7)] transition duration-300 hover:-translate-y-1 hover:border-[#FDA85A]/50 sm:py-8">
+          <span className="grid size-14 place-items-center rounded-2xl bg-[#FFC94D]/10 transition group-hover:scale-110"><Star on className="size-8" /></span>
+          <b className="text-gradient font-display text-[clamp(34px,6vw,64px)] leading-none font-bold tabular-nums">{today.stars}</b>
           <span className="hint">{t.today}</span>
         </div>
-        <div className="grid justify-items-center gap-1 rounded-2xl border border-line bg-surface p-4 text-center">
-          <Star on className="size-8" />
-          <b className="font-display text-[clamp(26px,4vw,36px)] leading-none font-bold tabular-nums">{totalStars}</b>
+        <div className="group grid justify-items-center gap-2 rounded-3xl border border-line bg-surface px-3 py-6 text-center shadow-[0_24px_60px_-34px_rgba(255,131,25,.7)] transition duration-300 hover:-translate-y-1 hover:border-[#FDA85A]/50 sm:py-8">
+          <span className="grid size-14 place-items-center rounded-2xl bg-[#FFC94D]/10 transition group-hover:scale-110"><Star on className="size-8" /></span>
+          <b className="text-gradient font-display text-[clamp(34px,6vw,64px)] leading-none font-bold tabular-nums">{totalStars}</b>
           <span className="hint">{t.total}</span>
         </div>
       </div>
 
-      <section className="grid gap-3" aria-labelledby="h-today">
-        <h2 id="h-today" className="text-xl font-semibold">{t.todayTitle} <span className="text-base font-normal text-soft">({today.done.length}/3)</span></h2>
-        <ol className="grid gap-3 md:grid-cols-3">
+      <section className="reveal grid gap-4" aria-labelledby="h-today">
+        <h2 id="h-today" className="text-[clamp(24px,2.6vw,34px)] font-bold">{t.todayTitle} <span className="text-base font-normal text-soft">({today.done.length}/3)</span></h2>
+        <ol className="reveal-group grid gap-4 md:grid-cols-3">
           {missions.map((m, i) => {
             const done = today.done.includes(m.code);
             return (
-              <li key={m.code} className={`flex flex-col gap-3 rounded-2xl border-2 p-5 transition ${done ? "border-brand bg-brand-tint" : "border-line bg-surface"}`}>
+              <li key={m.code} className={`flex flex-col gap-4 rounded-3xl border-2 p-6 transition duration-300 ${done ? "border-[#FDA85A] bg-[#FDA85A]/10 shadow-[0_0_44px_-14px_#FF8319]" : "border-line bg-surface hover:-translate-y-1 hover:border-[#FDA85A]/50"}`}>
                 <div className="flex items-center justify-between gap-2">
-                  <span className={`grid size-10 place-items-center rounded-full font-display text-lg font-bold ${done ? "bg-brand text-brand-ink" : "bg-orange-tint text-orange"}`} aria-hidden="true">
+                  <span className={`grid size-12 place-items-center rounded-2xl font-display text-xl font-bold ${done ? "bg-[linear-gradient(160deg,#FFBA77,#FF8319)] text-[#2a1600] shadow-[0_0_24px_-4px_#FF8319]" : "bg-[#FDA85A]/12 text-[#FDA85A]"}`} aria-hidden="true">
                     {done ? "✓" : i + 1}
                   </span>
                   <Star on={done} className="size-7" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold">{m.title}</h3>
+                  <h3 className="text-xl font-semibold">{m.title}</h3>
                   <p className="text-[0.9375rem] text-soft">{m.detail}</p>
                 </div>
                 <div className="mt-auto">
@@ -149,7 +149,7 @@ export default async function MissionsPage({ searchParams }: PageProps<"/[lang]/
                       <button className={`${done ? "btn-ghost" : "btn-primary"} w-full`}>{done ? t.undo : t.done}</button>
                     </form>
                   ) : done ? (
-                    <p className="font-medium text-brand">{t.completed}</p>
+                    <p className="font-display text-lg font-semibold text-[#FDA85A]">✓ {t.completed}</p>
                   ) : (
                     <Link href={`/app/games${q}`} className="btn-primary w-full">{m.kind === "breath" ? t.breath : t.play}</Link>
                   )}
@@ -159,16 +159,16 @@ export default async function MissionsPage({ searchParams }: PageProps<"/[lang]/
           })}
         </ol>
         {today.done.length === 3 && (
-          <p role="status" className="rounded-xl bg-sun-tint px-4 py-3 text-center font-display text-lg font-semibold text-sun">{t.bonus}</p>
+          <p role="status" className="animate-[rise_0.7s_cubic-bezier(0.2,0.7,0.2,1)_backwards] rounded-2xl bg-[linear-gradient(90deg,#FFC94D,#FF8319)] px-5 py-4 text-center font-display text-xl font-bold text-[#2a1600] shadow-[0_18px_50px_-18px_#FF8319]">⭐ {t.bonus}</p>
         )}
       </section>
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <section className="panel" aria-labelledby="h-week">
+      <div className="reveal-group grid gap-5 lg:grid-cols-2">
+        <section className="panel rounded-3xl" aria-labelledby="h-week">
           <h2 id="h-week" className="text-lg font-semibold">{t.week}</h2>
           <ol className="grid grid-cols-7 gap-1.5 text-center">
             {week.map((d) => (
-              <li key={d.day} className={`grid justify-items-center gap-1 rounded-[10px] py-2.5 ${d.done.length ? "bg-brand-tint" : "bg-mute"}`}>
+              <li key={d.day} className={`grid justify-items-center gap-1 rounded-2xl py-3 ${d.done.length ? "bg-[#FDA85A]/15 ring-1 ring-[#FDA85A]/40" : "bg-mute"}`}>
                 <span className="text-xs text-soft">{DOW[l][new Date(`${d.day}T00:00:00Z`).getUTCDay()]}</span>
                 <Star on={d.stars > 0} />
                 <b className="text-sm tabular-nums">{d.stars}</b>
@@ -177,14 +177,14 @@ export default async function MissionsPage({ searchParams }: PageProps<"/[lang]/
           </ol>
         </section>
 
-        <section className="panel" aria-labelledby="h-badge">
+        <section className="panel rounded-3xl" aria-labelledby="h-badge">
           <h2 id="h-badge" className="text-lg font-semibold">{t.badges}</h2>
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-3">
             {BADGES.map(([id, label, test]) => {
               const got = test(streak, totalStars);
               return (
                 <li key={id} className={`grid justify-items-center gap-1.5 rounded-[10px] p-2.5 text-center ${got ? "" : "opacity-45"}`}>
-                  <span className={`grid size-12 place-items-center rounded-full ${got ? "bg-[radial-gradient(circle,#FFE9D2_0%,#FDA85A_55%,#F27A12_100%)]" : "border-2 border-dashed border-line"}`}>
+                  <span className={`grid size-14 place-items-center rounded-full ${got ? "bg-[radial-gradient(circle,#FFE9D2_0%,#FDA85A_55%,#F27A12_100%)] shadow-[0_0_26px_-4px_#FF8319]" : "border-2 border-dashed border-line"}`}>
                     <Star on={got} className="size-6" />
                   </span>
                   <span className="text-xs font-medium">{label[l]}</span>

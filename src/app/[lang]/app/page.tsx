@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChildSwitcher, PageHead } from "@/components/ChildSwitcher";
+import { APP_KICKER, ChildSwitcher, PageHead } from "@/components/ChildSwitcher";
 import { SixIBars } from "@/components/SixIBars";
 import { getEnrollment, getFamily, getSessions, type Child } from "@/lib/data";
 import { DOW, LIMIT_HINT, ageOf, bkkParts, fmtBaht, fmtDate, fmtLongDate, fmtTime, nowMs } from "@/lib/format";
@@ -172,7 +172,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/[lang]/app
   if (!current) {
     return (
       <>
-        <PageHead title={t.hello(name)} sub={t.startSub} />
+        <PageHead kicker={APP_KICKER[l]} title={t.hello(name)} sub={t.startSub} />
         <section className="panel">
           <h2 className="text-lg font-semibold">{t.addLearner}</h2>
           <AddLearner first />
@@ -183,7 +183,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/[lang]/app
 
   const enrollment = await getEnrollment(supabase, current.id);
   const head = (
-    <PageHead title={t.hello(name)} sub={t.progress(current.nickname, fmtLongDate(new Date(), l))}>
+    <PageHead kicker={APP_KICKER[l]} title={t.hello(name)} sub={t.progress(current.nickname, fmtLongDate(new Date(), l))}>
       <div className="flex flex-wrap items-center gap-2">
         <ChildSwitcher kids={kids} current={current} base="/app" />
         <details className="group relative">

@@ -48,25 +48,26 @@ export type SixIMonth = { month: string; scores: SixScores; basis: SixBasis };
 /**
  * The body of a 6-I report (radar, bars, where scores come from, 6-month trend).
  * Shared by the parent report (/app/report) and the teacher's learner page (/teacher/learners/[id]).
- * `byMonth` is oldest first; the last entry is this month.
+ * `byMonth` is oldest first; the last entry is this month. `dark`: on the parent app's dark theme (radar in its bright hues, softer cards).
  */
-export function SixIReport({ byMonth, nickname, l }: { byMonth: SixIMonth[]; nickname: string; l: Locale }) {
+export function SixIReport({ byMonth, nickname, l, dark }: { byMonth: SixIMonth[]; nickname: string; l: Locale; dark?: boolean }) {
   const t = T[l];
+  const panel = dark ? "panel rounded-3xl" : "panel";
   const cur = byMonth[byMonth.length - 1];
   const prev = byMonth[byMonth.length - 2];
 
   return (
     <>
       <div className="grid gap-5 lg:grid-cols-2">
-        <section className="panel" aria-labelledby="h-radar">
+        <section className={panel} aria-labelledby="h-radar">
           <h2 id="h-radar" className="text-lg font-semibold">{t.radar}</h2>
-          <SixIRadar now={SIX_KEYS.map((k) => cur.scores[k])} prev={SIX_KEYS.map((k) => prev?.scores[k] ?? null)} label={t.radarLabel(nickname)} />
+          <SixIRadar now={SIX_KEYS.map((k) => cur.scores[k])} prev={SIX_KEYS.map((k) => prev?.scores[k] ?? null)} label={t.radarLabel(nickname)} dark={dark} />
           <div className="flex justify-center gap-5 text-[0.8125rem] text-soft">
             <span><i className="mr-1.5 inline-block h-0.5 w-5 bg-[#F27A12] align-middle" />{t.thisMonth}</span>
             <span><i className="mr-1.5 inline-block h-0.5 w-5 border-t-2 border-dashed border-soft align-middle" />{t.lastMonth}</span>
           </div>
         </section>
-        <section className="panel" aria-labelledby="h-bars">
+        <section className={panel} aria-labelledby="h-bars">
           <h2 id="h-bars" className="text-lg font-semibold">{t.bars}</h2>
           <SixIBars
             rows={SIX_KEYS.map((k) => [k.toUpperCase(), prev?.scores[k] ?? null, cur.scores[k]] as [string, number | null, number | null])}
@@ -75,7 +76,7 @@ export function SixIReport({ byMonth, nickname, l }: { byMonth: SixIMonth[]; nic
         </section>
       </div>
 
-      <section className="panel" aria-labelledby="h-basis">
+      <section className={panel} aria-labelledby="h-basis">
         <h2 id="h-basis" className="text-lg font-semibold">{t.basis}</h2>
         <ul className="grid gap-3 md:grid-cols-2">
           {SIX_KEYS.map((k) => (
@@ -93,7 +94,7 @@ export function SixIReport({ byMonth, nickname, l }: { byMonth: SixIMonth[]; nic
         </ul>
       </section>
 
-      <section className="panel" aria-labelledby="h-trend">
+      <section className={panel} aria-labelledby="h-trend">
         <h2 id="h-trend" className="text-lg font-semibold">{t.trend}</h2>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] text-center text-[0.9375rem] tabular-nums">
