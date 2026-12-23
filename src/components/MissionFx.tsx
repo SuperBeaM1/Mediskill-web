@@ -374,15 +374,20 @@ function Celebration({ scene, week, t, onClose }: { scene: Scene; week: Week; t:
           </>
         ) : (
           <>
-            <span className="relative isolate mb-5 grid place-items-center">
-              <Rays />
-              <Badge id={scene.id} className="w-40 animate-[badge-spin_1.4s_cubic-bezier(.2,.7,.2,1)_backwards] drop-shadow-[0_0_40px_rgb(255_131_25/.45)] sm:w-48" />
+            {/* The badge is flicked up like a coin, flips over and over, falls, lands face-on with a bounce, then the light opens */}
+            <span className="relative isolate mb-5 grid place-items-center [perspective:900px]">
+              <span aria-hidden="true" className="absolute inset-0 -z-10 animate-[fx-fade_0.8s_1.55s_backwards]">
+                <Rays />
+              </span>
+              <span aria-hidden="true" className="absolute inset-[15%] -z-10 animate-[ring-out_1.1s_1.5s_ease-out] rounded-full border-2 border-[#FFC94D] opacity-0" />
+              <span aria-hidden="true" className="absolute -bottom-3 left-1/2 -z-10 h-4 w-28 -translate-x-1/2 animate-[coin-shadow_2s_backwards] rounded-[50%] bg-black/45 blur-[3px]" />
+              <Badge id={scene.id} className="w-40 animate-[coin-toss_2s_backwards] drop-shadow-[0_0_40px_rgb(255_131_25/.45)] sm:w-48" />
             </span>
-            <h2 id="fx-title" className="fx-step text-[clamp(32px,6vw,56px)] font-bold [--at:1s]">{t.newBadge}</h2>
-            <p className="fx-step text-2xl font-semibold [--at:1.3s]">{scene.label}</p>
+            <h2 id="fx-title" className="fx-step text-[clamp(32px,6vw,56px)] font-bold [--at:1.85s]">{t.newBadge}</h2>
+            <p className="fx-step text-2xl font-semibold [--at:2.1s]">{scene.label}</p>
           </>
         )}
-        <form method="dialog" className={`fx-step mt-4 ${scene.kind === "streak" ? "[--at:4.9s]" : "[--at:3.3s]"}`}>
+        <form method="dialog" className={`fx-step mt-4 ${scene.kind === "streak" ? "[--at:4.9s]" : scene.kind === "badge" ? "[--at:2.5s]" : "[--at:3.3s]"}`}>
           <button autoFocus className="btn-primary min-h-13 min-w-60 rounded-2xl text-lg shadow-[0_14px_40px_-12px_#FF8319]">{t.next}</button>
         </form>
       </div>

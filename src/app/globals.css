@@ -246,7 +246,18 @@ html:has(dialog[open]) { overflow: hidden; }
 /* Achievement badges (<Badge>): a slanted light sweeps across the face every few seconds */
 .bd-shine { animation: bd-shine 3.2s 1.2s ease-in-out infinite; }
 @keyframes bd-shine { 0% { transform: translateX(-30px) skewX(-20deg); } 40%, 100% { transform: translateX(120px) skewX(-20deg); } }
-@keyframes badge-spin { 0% { transform: scale(0) rotateY(0); } 70% { transform: scale(1.15) rotateY(720deg); } 100% { transform: scale(1) rotateY(720deg); } }
+/* New-badge scene: flicked up like a coin (squash), flips over and over on the way up (ease-out) and down (ease-in,
+   like gravity), lands face-on with a squash and a small bounce. Its shadow shrinks while it is high. */
+@keyframes coin-toss {
+  0% { opacity: 0; transform: translateY(240px) rotateX(70deg) scale(0.6); }
+  8% { opacity: 1; transform: translateY(250px) rotateX(70deg) scale(0.65, 0.5); animation-timing-function: cubic-bezier(0.1, 0.6, 0.3, 1); }
+  45% { transform: translateY(-175px) rotateX(900deg) scale(0.9); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5); }
+  75% { transform: translateY(0) rotateX(1800deg) scale(1.1, 0.86); animation-timing-function: ease-out; }
+  85% { transform: translateY(-24px) rotateX(1800deg) scale(0.97, 1.04); animation-timing-function: ease-in; }
+  93% { transform: translateY(0) rotateX(1800deg) scale(1.03, 0.97); }
+  100% { transform: rotateX(1800deg); }
+}
+@keyframes coin-shadow { 0%, 8% { opacity: 0; scale: 0.5; } 45% { opacity: 0.15; scale: 0.3; } 75% { opacity: 0.6; scale: 1.15; } 100% { opacity: 0.45; scale: 1; } }
 /* Mascot: fall + squash (0–0.9s), three happy jumps (1–2.8s), then breathe forever; arms cheer with the jumps */
 .m-body { transform-origin: 50% 95%; animation: m-drop 0.9s cubic-bezier(0.5, 0, 0.6, 1.4) backwards, m-jump 0.6s 1s 3 ease-in-out, m-idle 3s 2.8s ease-in-out infinite; }
 @keyframes m-drop { 0% { transform: translateY(-80vh); } 70% { transform: translateY(0) scale(1.18, 0.8); } 85% { transform: scale(0.94, 1.06); } 100% { transform: none; } }
