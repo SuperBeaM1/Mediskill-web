@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { APP_KICKER, ChildSwitcher, PageHead } from "@/components/ChildSwitcher";
-import { MissionFx } from "@/components/MissionFx";
+import { Check, MissionFx } from "@/components/MissionFx";
 import { StatTile } from "@/components/StatTile";
 import { getFamily } from "@/lib/data";
 import { DOW, nowMs } from "@/lib/format";
@@ -134,7 +134,7 @@ export default async function MissionsPage({ searchParams }: PageProps<"/[lang]/
               <li key={m.code} data-mission={m.code} className={`flex flex-col gap-4 rounded-3xl border-2 p-6 transition duration-300 ${done ? "border-[#FDA85A] bg-[#FDA85A]/10 shadow-[0_0_44px_-14px_#FF8319]" : "border-line bg-surface hover:-translate-y-1 hover:border-[#FDA85A]/50"}`}>
                 <div className="flex items-center justify-between gap-2">
                   <span className={`grid size-12 place-items-center rounded-2xl font-display text-xl font-bold ${done ? "bg-[linear-gradient(160deg,#FFBA77,#FF8319)] text-[#2a1600] shadow-[0_0_24px_-4px_#FF8319]" : "bg-[#FDA85A]/12 text-[#FDA85A]"}`} aria-hidden="true">
-                    {done ? "✓" : i + 1}
+                    {done ? <Check /> : i + 1}
                   </span>
                   <span data-star><Star on={done} className="size-7" /></span>
                 </div>

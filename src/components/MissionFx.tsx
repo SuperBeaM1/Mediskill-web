@@ -187,6 +187,15 @@ function Medal() {
   );
 }
 
+/** Tick drawn as a path: the "✓" glyph sits high and off-centre in a circle */
+export function Check({ className = "size-[55%]" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
 const FLAME = "M12 1.5c1.2 3.8 6 6 6 11.5a6 6 0 0 1-12 0c0-2.4 1.2-4 2.4-5.3.3 1.9 1.4 3.1 2.6 3.6C10.3 8 10.8 4.6 12 1.5z";
 const FLAME_CORE = "M12 21.5a2.8 2.8 0 0 1-2.8-2.8c0-1.5 1-2.4 1.8-3.4.4.9 1 1.4 1.7 1.7.7.3 1.1.9 1.1 1.7a2.8 2.8 0 0 1-1.8 2.8z";
 // Open hand, palm up, reaching in from the bottom right like the homepage hero video. Fingers are thick round
@@ -298,7 +307,7 @@ function StreakScene({ from, to, week, t }: { from: number; to: number; week: We
               <span
                 className={`grid size-8 place-items-center rounded-full text-sm font-black sm:size-9 ${d.on ? "bg-[#FF9A2E] text-white" : "bg-white/10"} ${today && d.on ? "fx-pop [--at:4.4s]" : ""}`}
               >
-                {d.on ? "✓" : ""}
+                {d.on && <Check />}
               </span>
             </li>
           );

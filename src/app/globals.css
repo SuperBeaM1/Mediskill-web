@@ -237,9 +237,10 @@ html:has(dialog[open]) { overflow: hidden; }
 @keyframes flame-burst { 0% { transform: scale(0.3); opacity: 0; filter: brightness(2.2); } 15% { opacity: 1; } 45% { transform: scale(1.7); } 70% { transform: scale(0.9); } 100% { transform: none; filter: none; } }
 @keyframes spark-fly { 0% { transform: translate(0, 0) scale(1); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(0.3); opacity: 0; } }
 @keyframes float-up { 0% { opacity: 0; transform: translateY(10px) scale(0.6); } 20% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-50px); } }
-/* Missions celebrations (<MissionFx>). Each line of the scene comes in at its own --at. */
+/* Missions celebrations (<MissionFx>). Each line of the scene comes in at its own --at.
+   fx-pop leaves display alone, so a grid circle it pops stays centred. */
 .fx-step { animation: rise 0.7s var(--at, 0s) cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
-.fx-pop { display: inline-block; animation: fx-pop 0.6s var(--at, 0s) cubic-bezier(0.2, 0.7, 0.2, 1.6) backwards; }
+.fx-pop { animation: fx-pop 0.6s var(--at, 0s) cubic-bezier(0.2, 0.7, 0.2, 1.6) backwards; }
 @keyframes fx-pop { from { opacity: 0; transform: scale(0) rotate(-180deg); } }
 @keyframes confetti-fall { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 1; transform: translate(var(--x), 110vh) rotate(var(--r)); } }
 .md-shine { transform-origin: 100px 160px; animation: md-shine 3s 1.4s ease-in-out infinite; }
