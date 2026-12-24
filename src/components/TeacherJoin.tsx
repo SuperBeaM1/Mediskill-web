@@ -33,8 +33,8 @@ const T = dict({
   },
 });
 
-// shortcut: empty until the team's Google Form exists, so the apply button falls back to LINE; paste the form's share link here
-const TEACHER_FORM_URL = "";
+// Teacher application Google Form; LINE stays the fallback if this is ever cleared
+const TEACHER_FORM_URL = "https://forms.gle/au9XVfU6HWegffcL9";
 
 /** Teacher recruitment band, shown on the homepage and the about page */
 export async function TeacherJoin() {
