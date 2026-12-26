@@ -8,6 +8,7 @@ import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { LINE_URL, SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { SixIRadar } from "@/components/SixIRadar";
 import { SectionHead } from "@/components/SectionHead";
+import { TeacherJoin } from "@/components/TeacherJoin";
 import { dict, INTL_LOCALE } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { RESEARCH, researchPhoto } from "@/lib/research";
@@ -770,6 +771,8 @@ export default async function Home() {
             </ul>
           </div>
         </section>
+
+        <TeacherJoin />
       </main>
       <SiteFooter />
       <RevealOnScroll />

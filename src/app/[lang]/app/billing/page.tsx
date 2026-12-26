@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHead } from "@/components/ChildSwitcher";
+import { APP_KICKER, PageHead } from "@/components/ChildSwitcher";
 import { PromptPayQR } from "@/components/PromptPayQR";
 import { fmtBaht, fmtLongDate } from "@/lib/format";
 import { dict } from "@/lib/i18n";
@@ -117,19 +117,19 @@ export default async function BillingPage() {
 
   return (
     <>
-      <PageHead title={t.title} sub={t.sub} />
-      <div className="grid gap-5 lg:grid-cols-[1.25fr_.75fr]">
-        <section className="panel" aria-labelledby="h-due">
-          <h2 id="h-due" className="text-lg font-semibold">{t.due}</h2>
+      <PageHead kicker={APP_KICKER[l]} title={t.title} sub={t.sub} />
+      <div className="reveal-group grid gap-5 lg:grid-cols-[1.25fr_.75fr]">
+        <section className="panel rounded-3xl" aria-labelledby="h-due">
+          <h2 id="h-due" className="text-[clamp(22px,2.4vw,30px)] font-bold">{t.due}</h2>
           {toPay.length === 0 && <p className="text-soft">{waiting.length ? t.sentWait : t.nothing}</p>}
           {toPay.map((p) => (
-            <div key={p.id} className="grid gap-4 rounded-xl border border-line p-4">
+            <div key={p.id} className="glow-card isolate grid gap-5 rounded-3xl border border-[#FDA85A]/30 bg-[#FDA85A]/[.06] p-5 sm:p-6">
               <div className="flex flex-wrap items-baseline justify-between gap-3">
                 <div className="min-w-0">
                   <b className="font-display">{p.description}</b>
                   <small className="block text-[0.8125rem] text-soft">{p.due_date ? t.dueOn(fmtLongDate(p.due_date, l)) : ""}</small>
                 </div>
-                <span className="font-display text-[1.75rem] font-bold tabular-nums">{t.baht(fmtBaht(p.amount))}</span>
+                <span className="text-gradient font-display text-[clamp(30px,4vw,44px)] leading-none font-bold tabular-nums">{t.baht(fmtBaht(p.amount))}</span>
               </div>
               {p.status === "rejected" && <p className="rounded-[10px] bg-coral-tint px-3 py-2 text-sm text-err">{t.rejected}</p>}
               <div className="grid items-center gap-4 sm:grid-cols-[220px_1fr]">
@@ -147,8 +147,8 @@ export default async function BillingPage() {
           ))}
         </section>
 
-        <section className="panel" aria-labelledby="h-pk">
-          <h2 id="h-pk" className="text-lg font-semibold">{t.packages}</h2>
+        <section className="panel rounded-3xl" aria-labelledby="h-pk">
+          <h2 id="h-pk" className="text-[clamp(22px,2.4vw,30px)] font-bold">{t.packages}</h2>
           {enrollments.length === 0 && <p className="text-soft">{t.noEnroll}</p>}
           <div className="grid">
             {enrollments.map((e) => (
@@ -164,8 +164,8 @@ export default async function BillingPage() {
         </section>
       </div>
 
-      <section className="panel" aria-labelledby="h-hist">
-        <h2 id="h-hist" className="text-lg font-semibold">{t.history}</h2>
+      <section className="reveal panel rounded-3xl" aria-labelledby="h-hist">
+        <h2 id="h-hist" className="text-[clamp(22px,2.4vw,30px)] font-bold">{t.history}</h2>
         {payments.length === 0 ? (
           <p className="text-soft">{t.none}</p>
         ) : (
@@ -181,7 +181,7 @@ export default async function BillingPage() {
               </thead>
               <tbody>
                 {payments.map((p) => (
-                  <tr key={p.id} className="border-b border-line">
+                  <tr key={p.id} className="border-b border-line transition hover:bg-white/[.04]">
                     <td className="px-2.5 py-3">{fmtLongDate(p.paid_at ?? p.created_at, l)}</td>
                     <td className="px-2.5 py-3">{p.description}</td>
                     <td className="px-2.5 py-3 text-right">{fmtBaht(p.amount)}</td>

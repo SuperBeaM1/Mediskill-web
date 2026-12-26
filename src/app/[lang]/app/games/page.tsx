@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ChildSwitcher, PageHead } from "@/components/ChildSwitcher";
+import { APP_KICKER, ChildSwitcher, PageHead } from "@/components/ChildSwitcher";
 import { GameHub } from "@/components/games/GameHub";
 import { getFamily } from "@/lib/data";
 import { ageOf, bkkParts, fmtDate, fmtTime } from "@/lib/format";
@@ -68,7 +68,7 @@ export default async function AppGamesPage({ searchParams }: PageProps<"/[lang]/
   const sp = await searchParams;
   const { supabase } = await requireUser();
   const { kids, current } = await getFamily(supabase, typeof sp.child === "string" ? sp.child : undefined);
-  if (!current) return <PageHead title={t.title} sub={t.noKids} />;
+  if (!current) return <PageHead kicker={APP_KICKER[l]} title={t.title} sub={t.noKids} />;
 
   const dayStart = `${bkkParts(new Date()).key}T00:00:00+07:00`;
   const [{ data: today }, { data: recent }] = await Promise.all([
@@ -91,14 +91,14 @@ export default async function AppGamesPage({ searchParams }: PageProps<"/[lang]/
 
   return (
     <>
-      <PageHead title={t.title} sub={t.sub(current.nickname, usedMin, left, current.daily_limit_min)}>
+      <PageHead kicker={APP_KICKER[l]} title={t.title} sub={t.sub(current.nickname, usedMin, left, current.daily_limit_min)}>
         <ChildSwitcher kids={kids} current={current} base="/app/games" />
       </PageHead>
 
       <GameHub onSave={save} locked={left === 0 ? t.locked(current.daily_limit_min) : null} age={staticAge(ageOf(current.birth_year))} />
 
-      <section className="panel mt-6">
-        <h2 className="text-xl font-semibold">{t.history}</h2>
+      <section className="reveal panel mt-6 rounded-3xl">
+        <h2 className="text-[clamp(24px,2.6vw,34px)] font-bold">{t.history}</h2>
         {rows.length === 0 ? (
           <p className="hint">{t.empty}</p>
         ) : (
@@ -113,10 +113,10 @@ export default async function AppGamesPage({ searchParams }: PageProps<"/[lang]/
               </thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r.id} className="border-b border-line last:border-0">
+                  <tr key={r.id} className="border-b border-line transition last:border-0 hover:bg-white/[.04]">
                     <td className="py-2 pr-4 text-soft">{fmtDate(r.created_at, l)} {fmtTime(r.created_at, l)}</td>
                     <td className="py-2 pr-4">{r.game?.name ?? "–"}</td>
-                    <td className="py-2 pr-4 font-semibold">{r.score}</td>
+                    <td className="py-2 pr-4 font-display text-lg font-bold text-[#FDA85A]">{r.score}</td>
                     <td className="py-2 pr-4">{r.accuracy != null ? `${Number(r.accuracy)}%` : "–"}</td>
                     <td className="py-2 pr-4">{r.reaction_ms != null ? `${r.reaction_ms} ms` : "–"}</td>
                     <td className="py-2">{t.min(Math.ceil(r.duration_s / 60))}</td>

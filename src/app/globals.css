@@ -232,6 +232,88 @@ html:has(dialog[open]) { overflow: hidden; }
 
 /* Privacy page: each topic's number box pops once as its card scrolls in */
 .is-in .pdpa-num { animation: num-pop 0.9s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1.4) backwards; }
+/* Missions streak tile (<StatTile>): a living flame, and the once-a-day burst when the streak grows */
+@keyframes flame-flicker { 0%, 100% { transform: scale(1) skewX(0); } 25% { transform: scale(1.07, 0.94) skewX(-4deg); } 50% { transform: scale(0.95, 1.08) skewX(3deg); } 75% { transform: scale(1.03, 0.97) skewX(-2deg); } }
+@keyframes flame-burst { 0% { transform: scale(0.3); opacity: 0; filter: brightness(2.2); } 15% { opacity: 1; } 45% { transform: scale(1.7); } 70% { transform: scale(0.9); } 100% { transform: none; filter: none; } }
+@keyframes spark-fly { 0% { transform: translate(0, 0) scale(1); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(0.3); opacity: 0; } }
+@keyframes float-up { 0% { opacity: 0; transform: translateY(10px) scale(0.6); } 20% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-50px); } }
+/* Missions celebrations (<MissionFx>). Each line of the scene comes in at its own --at.
+   fx-pop leaves display alone, so a grid circle it pops stays centred. */
+.fx-step { animation: rise 0.7s var(--at, 0s) cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.fx-pop { animation: fx-pop 0.6s var(--at, 0s) cubic-bezier(0.2, 0.7, 0.2, 1.6) backwards; }
+@keyframes fx-pop { from { opacity: 0; transform: scale(0) rotate(-180deg); } }
+@keyframes confetti-fall { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 1; transform: translate(var(--x), 110vh) rotate(var(--r)); } }
+/* Achievement badges (<Badge>): a slanted light sweeps across the face every few seconds */
+.bd-shine { animation: bd-shine 3.2s 1.2s ease-in-out infinite; }
+@keyframes bd-shine { 0% { transform: translateX(-30px) skewX(-20deg); } 40%, 100% { transform: translateX(120px) skewX(-20deg); } }
+/* New-badge scene (2.6 s): the mystery badge pops up low (0.5 s), crouches and flicks itself up (0.65 s), flips over
+   and over on the way up (ease-out) and down (ease-in, like gravity), lands face-on at 2.08 s with a squash and a
+   small bounce, and the mystery face drops away in a flash (fx-hide, coin-flash). Its shadow shrinks while it's up high. */
+@keyframes coin-toss {
+  0% { opacity: 0; transform: translateY(200px) scale(0.2); animation-timing-function: cubic-bezier(0.3, 1.6, 0.5, 1); }
+  12% { opacity: 1; transform: translateY(200px) scale(0.6); }
+  19% { transform: translateY(200px) scale(0.55); }
+  25% { transform: translateY(214px) rotateX(20deg) scale(0.62, 0.44); animation-timing-function: cubic-bezier(0.1, 0.6, 0.3, 1); }
+  58% { transform: translateY(-175px) rotateX(900deg) scale(0.9); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5); }
+  80% { transform: translateY(0) rotateX(1800deg) scale(1.1, 0.86); animation-timing-function: ease-out; }
+  88% { transform: translateY(-24px) rotateX(1800deg) scale(0.97, 1.04); animation-timing-function: ease-in; }
+  94% { transform: translateY(0) rotateX(1800deg) scale(1.03, 0.97); }
+  100% { transform: rotateX(1800deg); }
+}
+@keyframes coin-shadow { 0%, 25% { opacity: 0; scale: 0.5; } 58% { opacity: 0.15; scale: 0.3; } 80% { opacity: 0.6; scale: 1.15; } 100% { opacity: 0.45; scale: 1; } }
+@keyframes fx-hide { to { opacity: 0; } }
+@keyframes coin-flash { 0% { opacity: 0; transform: scale(0.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.4); } }
+/* All-done scene: three mission orbs pop up in a row (--i), light up one by one with a tick, then rush to the
+   centre and vanish into the big orb (dn-big) at 1.9 s. With reduced motion only the big orb shows. */
+.dn-orb { transform: translateX(var(--x)); animation: dn-in 0.5s calc(0.15s + var(--i) * 0.25s) cubic-bezier(0.3, 1.6, 0.5, 1) backwards, dn-merge 0.4s 1.5s cubic-bezier(0.6, 0, 0.9, 0.4) forwards; }
+@keyframes dn-in { from { opacity: 0; transform: translateX(var(--x)) translateY(40px) scale(0.3); } }
+@keyframes dn-merge { to { opacity: 0; transform: translateX(0) scale(0.5); } }
+.dn-lit { animation: th-lit 0.6s calc(0.65s + var(--i) * 0.25s) ease-out backwards; }
+.dn-check { animation: fx-pop 0.5s calc(0.75s + var(--i) * 0.25s) cubic-bezier(0.2, 0.7, 0.2, 1.6) backwards; }
+.dn-big { animation: dn-big 0.8s 1.85s cubic-bezier(0.3, 1.5, 0.5, 1) backwards; }
+@keyframes dn-big { from { opacity: 0; transform: scale(0.3); } }
+@media (prefers-reduced-motion: reduce) { .dn-orb { display: none; } }
+/* Missions week strip: done days light up as flames one after another */
+.is-in .fire-in { animation: fx-pop 0.7s calc(0.3s + var(--i) * 0.12s) cubic-bezier(0.2, 0.7, 0.2, 1.5) backwards; }
+/* Streak scene (<MissionFx>): fade-ins, the soft glow that blooms as the orb lights, the number's bump on landing */
+@keyframes fx-fade { from { opacity: 0; } }
+@keyframes th-glow { 0% { opacity: 0; transform: scale(0.4); } 40% { opacity: 1; transform: scale(1.15); } 100% { opacity: 1; transform: none; } }
+@keyframes num-punch { 50% { transform: scale(1.1); } }
+/* Streak scene toss (2 s, the hand and the orb in step), Disney-style timing: the hand glides in on an arc holding a
+   small grey orb (scale .5), dips to wind up, flicks, overshoots and settles; the orb squashes, stretches, spins up
+   past the centre and eases back. At 2 s the orb flickers on (th-lit) and swells to full size (th-grow) while the
+   hand catches the light (th-rim) and lowers away (th-hand-out).
+   Resting places without animation (reduced motion): hand out of sight, orb in the centre, full size and lit. */
+.th-hand { transform: translate(140px, 420px); transform-origin: 80% 90%; animation: th-hand 2s cubic-bezier(0.25, 0.8, 0.3, 1) both, th-hand-out 0.8s 2.4s cubic-bezier(0.5, 0, 0.75, 0) forwards; }
+@keyframes th-hand {
+  0% { transform: translate(140px, 300px) rotate(10deg); }
+  22% { transform: none; }
+  34% { transform: translateY(14px) rotate(2deg); }
+  42% { transform: translate(-6px, -30px) rotate(-7deg); }
+  52% { transform: translateY(5px) rotate(1.5deg); }
+  62%, 100% { transform: none; }
+}
+@keyframes th-hand-out { to { transform: translate(90px, 640px) rotate(14deg); opacity: 0; } }
+.th-orb { animation: th-orb 2s forwards, th-grow 0.9s 2.05s cubic-bezier(0.3, 1.5, 0.5, 1) forwards; }
+@keyframes th-orb {
+  0% { transform: translate(140px, 526px) scale(0.5) rotate(10deg); animation-timing-function: cubic-bezier(0.25, 0.8, 0.3, 1); }
+  22% { transform: translateY(226px) scale(0.5); }
+  34% { transform: translateY(240px) scale(0.55, 0.45); }
+  42% { transform: translate(-4px, 182px) scale(0.44, 0.58); animation-timing-function: cubic-bezier(0.15, 0.75, 0.35, 1); }
+  74% { transform: translateY(-22px) scale(0.5) rotate(330deg); animation-timing-function: ease-in-out; }
+  88% { transform: translateY(5px) scale(0.5) rotate(356deg); }
+  100% { transform: scale(0.5) rotate(360deg); }
+}
+@keyframes th-grow { from { transform: scale(0.5); } }
+.th-lit { animation: th-lit 0.9s 2s ease-out backwards; }
+@keyframes th-lit { 0% { opacity: 0; } 12% { opacity: 0.5; } 22% { opacity: 0.1; } 40% { opacity: 1; filter: brightness(1.35); } 100% { opacity: 1; filter: none; } }
+.th-rim { animation: fx-fade 0.6s 2.1s backwards; }
+/* Streak-scene fingers follow through: they curl in with the dip, flick up with the toss, wobble back */
+.th-fingers { transform-origin: 136px 120px; }
+.th-hand .th-fingers { animation: th-fingers 2s ease-in-out both; }
+@keyframes th-fingers { 0%, 26% { transform: none; } 34% { transform: rotate(5deg); } 42% { transform: rotate(-12deg); } 54% { transform: rotate(3deg); } 64%, 100% { transform: none; } }
+/* Streak scene: the number column (old number above the new one) slides up one line */
+@keyframes num-roll { from { transform: translateY(0); } to { transform: translateY(-50%); } }
 @keyframes num-pop { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.15); box-shadow: 0 0 0 10px rgb(255 131 25 / 0.25); } }
 
 @layer components {

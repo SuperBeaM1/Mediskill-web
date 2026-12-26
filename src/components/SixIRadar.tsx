@@ -18,7 +18,7 @@ export function SixIRadar({ now, prev, label, dark }: { now: (number | null)[]; 
   const grow = "origin-center [transform-box:fill-box] animate-[age-open_1.4s_cubic-bezier(0.2,0.7,0.2,1)_backwards]";
 
   return (
-    <div className="relative mx-auto w-full max-w-[340px] p-4">
+    <div className="relative mx-auto w-full max-w-[340px] overflow-hidden p-4">
       <span aria-hidden="true" className="absolute inset-[10%] animate-[orb-breathe_6s_ease-in-out_infinite] rounded-full bg-[radial-gradient(closest-side,rgb(242_122_18/.16),transparent)]" />
       <span aria-hidden="true" className="absolute inset-0 animate-[orbit_40s_linear_infinite] rounded-full border border-dashed border-orange/25" />
       <span aria-hidden="true" className="absolute inset-[6%] animate-[orbit_26s_linear_infinite_reverse] rounded-full border border-sun/15 border-t-sun/60" />

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChildSwitcher, PageHead } from "@/components/ChildSwitcher";
+import { APP_KICKER, ChildSwitcher, PageHead } from "@/components/ChildSwitcher";
 import { getEnrollment, getFamily, getSessions, type SessionRow } from "@/lib/data";
 import { DOW, bkkParts, fmtDate, fmtMonthLong, fmtTime, nowMs } from "@/lib/format";
 import { dict, type Locale } from "@/lib/i18n";
@@ -87,7 +87,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/[lang]/
   const sp = await searchParams;
   const { supabase } = await requireUser();
   const { kids, current } = await getFamily(supabase, typeof sp.child === "string" ? sp.child : undefined);
-  if (!current) return <PageHead title={t.title} sub={t.noKids} />;
+  if (!current) return <PageHead kicker={APP_KICKER[l]} title={t.title} sub={t.noKids} />;
 
   const enrollment = await getEnrollment(supabase, current.id);
   const today = bkkParts(new Date());
@@ -95,7 +95,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/[lang]/
   const [y, mo] = m.split("-").map(Number);
 
   const head = (
-    <PageHead title={t.title} sub={enrollment ? `${enrollment.class.title} · ${enrollment.class.room ?? ""}` : t.notEnrolled(current.nickname)}>
+    <PageHead kicker={APP_KICKER[l]} title={t.title} sub={enrollment ? `${enrollment.class.title} · ${enrollment.class.room ?? ""}` : t.notEnrolled(current.nickname)}>
       <ChildSwitcher kids={kids} current={current} base="/app/schedule" />
     </PageHead>
   );

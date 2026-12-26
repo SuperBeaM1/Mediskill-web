@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ChildSwitcher, PageHead } from "@/components/ChildSwitcher";
+import { APP_KICKER, ChildSwitcher, PageHead } from "@/components/ChildSwitcher";
 import { SixIReport } from "@/components/SixIReport";
 import { getFamily } from "@/lib/data";
 import { fmtMonth, nowMs } from "@/lib/format";
@@ -42,7 +42,7 @@ export default async function ReportPage({ searchParams }: PageProps<"/[lang]/ap
   const sp = await searchParams;
   const { supabase } = await requireUser();
   const { kids, current } = await getFamily(supabase, typeof sp.child === "string" ? sp.child : undefined);
-  if (!current) return <PageHead title={t.title} sub={t.noKids} />;
+  if (!current) return <PageHead kicker={APP_KICKER[l]} title={t.title} sub={t.noKids} />;
 
   const months = lastMonths(nowMs(), 6);
   const { rounds, calls, groups } = await loadSixIData(supabase, current.id, `${months[0]}-01T00:00:00+07:00`);
@@ -53,13 +53,15 @@ export default async function ReportPage({ searchParams }: PageProps<"/[lang]/ap
 
   return (
     <>
-      <PageHead title={t.title} sub={t.sub(current.nickname, fmtMonth(cur.month, l), fmtMonth(prev.month, l))}>
+      <PageHead kicker={APP_KICKER[l]} title={t.title} sub={t.sub(current.nickname, fmtMonth(cur.month, l), fmtMonth(prev.month, l))}>
         <ChildSwitcher kids={kids} current={current} base="/app/report" />
       </PageHead>
 
-      {!hasData && <p className="panel text-soft">{t.noData}</p>}
+      {!hasData && <p className="panel rounded-3xl border-[#FDA85A]/30 text-soft">{t.noData}</p>}
 
-      <SixIReport byMonth={byMonth} nickname={current.nickname} l={l} />
+      <div className="reveal">
+        <SixIReport byMonth={byMonth} nickname={current.nickname} l={l} dark />
+      </div>
     </>
   );
 }

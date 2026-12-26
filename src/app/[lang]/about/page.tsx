@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CursorGlow } from "@/components/CursorGlow";
 import { Sphere } from "@/components/Logo";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
+import { TeacherJoin } from "@/components/TeacherJoin";
 import { LINE_URL, SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { dict } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
@@ -335,6 +336,8 @@ export default async function AboutPage() {
             </ol>
           </div>
         </section>
+
+        <TeacherJoin />
 
         {/* Contact: giant outlined words drift past behind a breathing glow */}
         <section id="contact" className="band-dark relative isolate scroll-mt-20 overflow-hidden py-24 md:py-32">
